@@ -1,6 +1,6 @@
 # engineering-skills
 
-Fifteen Claude skills distilled from first-principles engineering lectures, plus detailed per-video notes.
+Seventeen Claude skills distilled from first-principles engineering lectures, plus detailed per-video notes.
 
 | Skill | Built from |
 |---|---|
@@ -19,6 +19,8 @@ Fifteen Claude skills distilled from first-principles engineering lectures, plus
 | [`production-ops-first-principles`](production-ops-first-principles/SKILL.md) | 17 talks: Charity Majors, Liz Fong-Jones, Google SRE authors, Dave Farley, Nicole Forsgren (DORA), Richard Cook, Edson Yanaga (zero-downtime migrations) |
 | [`frontend-fundamentals-first-principles`](frontend-fundamentals-first-principles/SKILL.md) | 13 talks: Philip Roberts, Lydia Hallie, Kevin Powell, Matt Pocock, Carson Gross (htmx), freeCodeCamp accessibility, Core Web Vitals |
 | [`math-for-engineers-first-principles`](math-for-engineers-first-principles/SKILL.md) | 19 lectures: 3Blue1Brown (linear algebra, calculus, neural networks), Gilbert Strang (MIT 18.06/18.065), Joe Blitzstein (Stat 110) |
+| [`visual-design-typography-first-principles`](visual-design-typography-first-principles/SKILL.md) | 29 talks: Matthew Carter, Tobias Frere-Jones, Jessica Hische, Erik Spiekermann, Ellen Lupton, Michael Bierut, Paula Scher, Massimo Vignelli, Sagi Haviv, Aaron Draplin, Josef Albers (via Fritz Horstman), The Futur, Gareth David |
+| [`ui-ux-design-first-principles`](ui-ux-design-first-principles/SKILL.md) | 29 talks: Don Norman, Jakob Nielsen (NN/g), Steve Schoger (Refactoring UI), Erik Kennedy, Brad Frost (atomic design), Luke Wroblewski, Jon Yablonski (Laws of UX), Jared Spool, Julie Zhuo, Bret Victor, Figma Config |
 
 Each folder has `SKILL.md` (procedure, principles, checklists) and `references/` (one section per
 video with mechanisms, numbers, trade-offs and corrections, credited to its teacher).
