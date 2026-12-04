@@ -1,6 +1,6 @@
 # engineering-skills
 
-Twenty-one Claude skills distilled from first-principles engineering lectures, plus detailed per-video notes.
+Twenty-eight Claude skills distilled from first-principles engineering lectures, plus detailed per-video notes.
 
 | Skill | Built from |
 |---|---|
@@ -25,6 +25,13 @@ Twenty-one Claude skills distilled from first-principles engineering lectures, p
 | [`algorithms-data-structures-first-principles`](algorithms-data-structures-first-principles/SKILL.md) | 19 lectures: MIT 6.006 (Erik Demaine, Jason Ku), Abdul Bari, WilliamFiset, Nic Barker, Gaurav Sen, Ben Dicken, Jacob Sorber, ByteByteGo, HyperLogLog and spatial-index explainers |
 | [`performance-concurrency-first-principles`](performance-concurrency-first-principles/SKILL.md) | 10 talks: Brendan Gregg (USE method, flame graphs), Scott Meyers (CPU caches), Mike Acton (partial), Ben Dicken, Rob Pike, Go concurrency patterns, Hussein Nasser, Casey Muratori |
 | [`networking-first-principles`](networking-first-principles/SKILL.md) | 13 talks: Hussein Nasser, John Savill (DNS), Jim Kurose (TCP congestion), Computerphile and Practical Networking (TLS), Chris Greer (QUIC), ByteByteGo, Jake Ginnivan (CDNs), Ben Eater, Martin Kleppmann |
+| [`cloud-infrastructure-first-principles`](cloud-infrastructure-first-principles/SKILL.md) | 17 videos: Liz Rice, Kelsey Hightower, Mitchell Hashimoto, Yevgeniy Brikman, Corey Quinn, Gregor Hohpe, Charity Majors, Werner Vogels, TechWorld with Nana |
+| [`databases-first-principles`](databases-first-principles/SKILL.md) | 15 talks: Hussein Nasser, Bruce Momjian, Haki Benita, Lukas Fittl, Andy Pavlo, Postgres.FM, Jimmy Angelakos, Nuri Halperin, Ben Dicken |
+| [`privacy-compliance-first-principles`](privacy-compliance-first-principles/SKILL.md) | 14 talks: Lars Albertsson, Uber (Enigma), Claudia Diaz, NDPA/GAID and CBN licensing experts, SISA (PCI DSS), Secureframe |
+| [`testing-qa-first-principles`](testing-qa-first-principles/SKILL.md) | 17 videos: John Hughes, Zac Hatfield-Dodds, Hillel Wayne, Mitchell Hashimoto, Kent Beck, PactFlow, Christian Horsdal, Dave Aronson, Grafana k6 |
+| [`mobile-offline-first-principles`](mobile-offline-first-principles/SKILL.md) | 14 talks: Martin Kleppmann, Tuomas Artman (Linear), Android Developers, Philipp Lackner, Meta React Native, Facebook Lite |
+| [`growth-analytics-first-principles`](growth-analytics-first-principles/SKILL.md) | 13 talks: Brian Balfour, Andrew Chen, Casey Winters, David Lieb (YC), John Cutler, Ruben Ugarte, Juan Manuel Perafan (dbt) |
+| [`technical-writing-first-principles`](technical-writing-first-principles/SKILL.md) | 16 talks: Larry McEnerney, Steven Pinker, Daniele Procida (Diataxis), Will Larson, Amazon narratives, Paul Osman |
 
 Each folder has `SKILL.md` (procedure, principles, checklists) and `references/` (one section per
 video with mechanisms, numbers, trade-offs and corrections, credited to its teacher).
