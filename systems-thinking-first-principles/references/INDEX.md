@@ -31,3 +31,7 @@ Each line: file → line number → section heading. Use `grep -n -i '<keyword>'
 - L176: John Sterman (MIT 15.871) — Introduction to System Dynamics: Overview (https://www.youtube.com/watch?v=AnTwZVviXyY)
 - L211: Ashley Hodgson — Thinking in Systems, Key Ideas (Ch. 1) (https://www.youtube.com/watch?v=XBFpasY2Gd8)
 - L239: Matt P — Systems Thinking 101: Stocks, Flows, and Feedback Loops (Donella Meadows Summary) (https://www.youtube.com/watch?v=zjwBwOmF6HE)
+
+## systems-4-tiff-in-tech.md
+- L1: (cross-cutting principles for this file)
+- L7: Tiff In Tech — Why Systems Thinking Is the Most Powerful Tech Skill (https://www.youtube.com/watch?v=hMarCPjGEuw)

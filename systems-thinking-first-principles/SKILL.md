@@ -1,11 +1,11 @@
 ---
 name: systems-thinking-first-principles
-description: Systems thinking playbook from 21 talks (Meadows, Sterman/MIT, Ackoff, Senge, Snowden, Cabrera, Cook, Dekker, Leveson, Goldratt, Munger). Use when a fix keeps failing, before changing a pipeline, booking flow, policy or incentive, for postmortems, or for business and learning strategy.
+description: Systems thinking playbook from 22 talks (Meadows, Sterman/MIT, Ackoff, Senge, Snowden, Cabrera, Cook, Dekker, Leveson, Goldratt, Munger). Use when a fix keeps failing, before changing a pipeline, booking flow, policy or incentive, for postmortems, or for business and learning strategy.
 ---
 
 # Systems thinking from first principles
 
-This skill turns 21 talks and lectures into working judgment for seeing and changing systems:
+This skill turns 22 talks and lectures into working judgment for seeing and changing systems:
 software (pipelines, booking flows, incidents), businesses, teams and Sam's own learning.
 This file holds the procedure, the principles the teachers keep coming back to, and checklists.
 `references/` (when present) holds detailed notes for every video, each credited to its teacher.
@@ -83,6 +83,8 @@ review, choosing what to build next across several ventures, or "why does this k
     then the next. Simulate once you have more than a few loops. *(Meadows; Paine; Sterman)*
 
 ---
+
+**Daily habit (Tiff In Tech).** Before any change, ask: what is connected, what causes what, where are the feedback loops, and what happens next if I fix this? Train it by reverse-engineering real platforms (how Uber balances supply and demand; how Netflix picks your thumbnail) and pair with `system-design-first-principles`.
 
 ## 2. Principles that recur across the teachers
 
@@ -384,7 +386,7 @@ review, choosing what to build next across several ventures, or "why does this k
 
 ## 7. Not covered by the sources, but know this
 
-> **Background box.** Standard field knowledge the 21 videos don't contain. Use it, but credit
+> **Background box.** Standard field knowledge the 22 videos don't contain. Use it, but credit
 > the book or paper named here, never the videos or `references/`.
 
 **Meadows' 12 leverage points** ("Leverage Points: Places to Intervene in a System", 1999;
@@ -468,3 +470,4 @@ operations require experience with failure. Most useful in reviews: 3, 5, 7, 8, 
 | Meadows fishery and sustainable systems, Leveson STAMP/STPA, Cook on bone and resilience types, Cook "How Complex Systems Fail" (Velocity 2012 talk, not the 18-point paper), Munger latticework/inversion, Ackoff TED-style talk, LeanVlog five focusing steps | `systems-1-meadows-leveson-cook-investor-ackoff-leanvlog.md` |
 | Senge Fifth Discipline, Ackoff education speech (dissolving problems, elevator, four treatments), Meadows system dynamics method, Snowden Cynefin, Cabrera DSRP, Ackoff Beyond Continual Improvement, Goldratt "focus" clip | `systems-2-senge-ackoff-meadows-snowden-cabrera-goldratt.md` |
 | Ackoff analysis vs synthesis and system types, Paine (MIT) causal loops and stocks, Dekker drift and Safety-II, Cook Rasmussen model and normalization of deviance, Sterman intro, Hodgson elements/interconnections/purpose, Matt P system traps | `systems-3-ackoff-paine-dekker-cook-sterman-hodgson.md` |
+| Tiff In Tech: why systems thinking is the core tech skill; three questions (connected? causes? loops?); cache/ranking/supply-chain examples; how to train it (diagram, reverse-engineer Uber/Netflix, second-order thinking) | `systems-4-tiff-in-tech.md` |

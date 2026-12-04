@@ -1,6 +1,6 @@
 # engineering-skills
 
-Seventeen Claude skills distilled from first-principles engineering lectures, plus detailed per-video notes.
+Twenty-one Claude skills distilled from first-principles engineering lectures, plus detailed per-video notes.
 
 | Skill | Built from |
 |---|---|
@@ -10,7 +10,7 @@ Seventeen Claude skills distilled from first-principles engineering lectures, pl
 | [`ml-engineering-first-principles`](ml-engineering-first-principles/SKILL.md) | 27 lectures: Andrej Karpathy, Andrew Ng (CS229), Jeremy Howard (fast.ai), Martin Zinkevich, Full Stack Deep Learning, Shreya Shankar, WhyLabs, StatQuest, Stanford CS336 |
 | [`data-science-statistics-first-principles`](data-science-statistics-first-principles/SKILL.md) | 32 lectures: Richard McElreath, Brady Neal, Joe Blitzstein (Stat 110), 3Blue1Brown, Ronny Kohavi, StatQuest |
 | [`software-craft-first-principles`](software-craft-first-principles/SKILL.md) | 28 talks: John Ousterhout, Rich Hickey, Sandi Metz, Gary Bernhardt, Brandon Rhodes, Martin Fowler, Kent Beck, Michael Feathers, J.B. Rainsberger, Ian Cooper, Raymond Hettinger, Casey Muratori |
-| [`systems-thinking-first-principles`](systems-thinking-first-principles/SKILL.md) | 21 talks: Donella Meadows, John Sterman (MIT), Russell Ackoff, Peter Senge, Dave Snowden, Derek Cabrera, Richard Cook, Sidney Dekker, Nancy Leveson, Goldratt, Munger |
+| [`systems-thinking-first-principles`](systems-thinking-first-principles/SKILL.md) | 22 talks: Donella Meadows, John Sterman (MIT), Russell Ackoff, Peter Senge, Dave Snowden, Derek Cabrera, Richard Cook, Sidney Dekker, Nancy Leveson, Goldratt, Munger, Tiff In Tech |
 | [`geospatial-data-engineering-first-principles`](geospatial-data-engineering-first-principles/SKILL.md) | 23 talks: Paul Ramsey (PostGIS), DuckDB spatial, Kyle Barron (GeoParquet), Overture Maps, Dunnington & Pebesma (S2), Matt Forrest, Josiah Parry, FOSS4G cloud-native talks, GTFS |
 | [`entity-resolution-first-principles`](entity-resolution-first-principles/SKILL.md) | 14 talks: Robin Linacre (Splink), Dean Resnick and Thibaudeau (Fellegi-Sunter), Zingg, dedupe, Senzing, Tamr, BM25 fuzzy matching (PyData), Peter Christen |
 | [`api-payments-security-first-principles`](api-payments-security-first-principles/SKILL.md) | 17 talks: Feross Aboukhadijeh (Stanford CS253), Corey Ball and InsiderPhD (OWASP API Top 10), OktaDev (OAuth/OIDC), Computerphile, HashiCorp, Arpit Bhayani (idempotency), PCI DSS |
@@ -21,6 +21,10 @@ Seventeen Claude skills distilled from first-principles engineering lectures, pl
 | [`math-for-engineers-first-principles`](math-for-engineers-first-principles/SKILL.md) | 19 lectures: 3Blue1Brown (linear algebra, calculus, neural networks), Gilbert Strang (MIT 18.06/18.065), Joe Blitzstein (Stat 110) |
 | [`visual-design-typography-first-principles`](visual-design-typography-first-principles/SKILL.md) | 29 talks: Matthew Carter, Tobias Frere-Jones, Jessica Hische, Erik Spiekermann, Ellen Lupton, Michael Bierut, Paula Scher, Massimo Vignelli, Sagi Haviv, Aaron Draplin, Josef Albers (via Fritz Horstman), The Futur, Gareth David |
 | [`ui-ux-design-first-principles`](ui-ux-design-first-principles/SKILL.md) | 29 talks: Don Norman, Jakob Nielsen (NN/g), Steve Schoger (Refactoring UI), Erik Kennedy, Brad Frost (atomic design), Luke Wroblewski, Jon Yablonski (Laws of UX), Jared Spool, Julie Zhuo, Bret Victor, Figma Config |
+| [`system-design-first-principles`](system-design-first-principles/SKILL.md) | 29 talks: Netflix (Josh Evans, chaos engineering), Uber, Sam Newman, Discord, Stripe, Marc Brooker (AWS retries), AWS cells, Facebook memcache, Twitter, Shopify, WhatsApp (Rick Reed, Jean Lee), Instagram, Zerodha, Kleppmann, Hello Interview, Jordan has no life, Arpit Bhayani, Kevin Fang (Cloudflare, Slack outages) |
+| [`algorithms-data-structures-first-principles`](algorithms-data-structures-first-principles/SKILL.md) | 19 lectures: MIT 6.006 (Erik Demaine, Jason Ku), Abdul Bari, WilliamFiset, Nic Barker, Gaurav Sen, Ben Dicken, Jacob Sorber, ByteByteGo, HyperLogLog and spatial-index explainers |
+| [`performance-concurrency-first-principles`](performance-concurrency-first-principles/SKILL.md) | 10 talks: Brendan Gregg (USE method, flame graphs), Scott Meyers (CPU caches), Mike Acton (partial), Ben Dicken, Rob Pike, Go concurrency patterns, Hussein Nasser, Casey Muratori |
+| [`networking-first-principles`](networking-first-principles/SKILL.md) | 13 talks: Hussein Nasser, John Savill (DNS), Jim Kurose (TCP congestion), Computerphile and Practical Networking (TLS), Chris Greer (QUIC), ByteByteGo, Jake Ginnivan (CDNs), Ben Eater, Martin Kleppmann |
 
 Each folder has `SKILL.md` (procedure, principles, checklists) and `references/` (one section per
 video with mechanisms, numbers, trade-offs and corrections, credited to its teacher).
