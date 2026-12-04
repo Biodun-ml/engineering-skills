@@ -410,6 +410,66 @@ These points are reviewer additions (senior frontend practice as of late 2026), 
 
 ---
 
+## Real-world case files: how big companies did it
+
+Reviewer additions from public engineering sources (verified late 2026), not from the videos. Copy the lesson, not the scale.
+
+**Pinterest — mobile web rebuilt as a PWA (2017–2018).** The old mobile site was slow and pushed
+people to the app. "Project Duplo" (from July 2017) used route-level code splitting, a service
+worker caching an app shell, and bundle-size graphs with growth alerts plus a lint rule blocking
+heavy imports. Home-page JS fell from about 490 KB to 190 KB; weekly active users rose 103% year
+on year (312% in India), new signups 843%. **Lesson:** a JS budget enforced in CI (section 5)
+is a growth lever, not polish; set one for Tereka before the bundle drifts.
+Source: [A one year PWA retrospective](https://medium.com/pinterest-engineering/a-one-year-pwa-retrospective-f4a2f4129e05)
+
+**Jumia — a PWA for 2G Africa (2016).** In sub-Saharan Africa most mobile connections were 2G,
+on low-end phones with data limits, and app-store installs were a barrier. Jumia shipped an
+offline-capable PWA needing no store account and 25x less device storage than the native app.
+Conversion rose 33%, bounce fell 50%, and PWA traffic grew to over 12x the native apps.
+**Lesson:** for Nigerian users the PWA shell plus offline queue in section 7 is the product
+strategy, not an extra; this is Tereka's exact audience. Source: [Jumia case study (web.dev)](https://web.dev/case-studies/jumia)
+
+**redBus — fixing INP on a booking site (2023).** The Indian bus-booking site assumed INP was
+fine until field data (`web-vitals` library into their own logging) showed poor p95. Fixes:
+debounce the scroll handler and render via `requestAnimationFrame`; fetch 10 results per page
+instead of 30 (INP ~870–900 ms to ~350–370 ms); keep input state local and sync to Redux on blur
+(72% better INP on that page). Sales rose about 7%. **Lesson:** measure INP in the field, then
+look for floods of handler work (section 3.2); Trameter search and results pages have the same shape.
+Source: [How redBus improved INP (web.dev)](https://web.dev/case-studies/redbus-inp)
+
+**Polyfill.io — a trusted third-party script turns hostile (2024, failure).** The `cdn.polyfill.io`
+domain and GitHub account were sold in February 2024; by June the script was injecting
+redirects into more than 100,000 sites, targeting only some mobile users at some hours and
+skipping admins to avoid detection. Site owners had changed nothing. **Lesson:** every
+third-party script runs with your page's full power, so self-host or SRI-pin, monitor via CSP,
+and remember the Drive Button *is* that third-party script on bloggers' sites: protect its
+domain, build pipeline and accounts accordingly (section 7). Source: [Sansec: Polyfill supply chain attack](https://sansec.io/research/polyfill-supply-chain-attack)
+
+**Domino's — an inaccessible site becomes a lawsuit (2016–2019, failure).** A blind customer,
+Guillermo Robles, sued because Domino's website and app did not work with screen readers. The
+Ninth Circuit held in January 2019 that the ADA covers the site and app, rejecting Domino's
+argument that a phone hotline was enough; the Supreme Court declined review on 7 October 2019.
+**Lesson:** accessibility (section 3.4) is a legal and revenue requirement for anyone selling
+to US or EU customers, as Riselist and Trameter do; a workaround channel does not substitute.
+Source: [ABA Journal](https://www.abajournal.com/news/article/supreme-court-rejects-dominos-appeal-over-web-and-app-accessibility)
+
+**Airbnb — moving 6 million lines to TypeScript (2019–2020).** A bug postmortem review led Brie
+Bunge to estimate 38% of Airbnb's bugs were preventable with TypeScript. Airbnb then built
+and open-sourced `ts-migrate`, which converts a project so it compiles by inserting `any` and
+`@ts-expect-error` for humans to remove later; 86% of the ~6M-line frontend was migrated by
+August 2020. **Lesson:** convert first, then treat each inserted escape hatch as tracked debt
+(section 3.5), never as the finished state. Source: [InfoQ: Airbnb ts-migrate](https://www.infoq.com/news/2020/08/airbnb-typescript-migration)
+
+**GitHub — removing jQuery without a rewrite (2018).** Browsers had standardised what jQuery
+gave them, and its silent failures and chaining fought static typing. GitHub moved to plain
+browser APIs and custom elements (no new framework), tracked jQuery calls per line of code,
+failed CI on new usage via an ESLint plugin, kept old interfaces stable while rewriting their
+insides, and served polyfills only to old browsers. It saved about 30 KB. **Lesson:** this is
+Gross's "closer to the platform" and "never rewrite for fashion" (section 1) done at scale:
+ratchet with lint rules, migrate piece by piece. Source: [Removing jQuery from GitHub.com frontend](https://github.blog/engineering/engineering-principles/removing-jquery-from-github-frontend/)
+
+---
+
 ## 9. Where to look in `references/`
 
 | File | What it covers |

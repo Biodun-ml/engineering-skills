@@ -410,6 +410,58 @@ Reviewer's own practitioner knowledge, not any teacher's: the videos (2003–202
 
 ---
 
+## Real-world case files: how big companies did it
+
+Reviewer additions from public engineering sources (verified late 2026), not from the videos. Copy the lesson, not the scale.
+
+**Airbnb — the Design Language System (2016).** One-off solutions from a growing team made iOS and Android drift
+apart. A small designer-engineer group set four principles, a foundation (type, colour, icons, spacing) and one
+component library defined in both Sketch and code; after the April 2016 release one team built nearly 50 screens in
+a few hours. Their regrets: table rows needed more pattern work up front, and docs lagged. **Lesson:** run 1d's
+inventory and tokens early; one token file for Trameter, Tereka and Riselist pays back on the first screen built from parts.
+Source: [Building a Visual Language](https://airbnb.design/building-a-visual-language/)
+
+**Sonos — the app rewrite that removed basics (2024, failure).** The May 2024 redesign dropped sleep timers, alarms
+and key accessibility options and broke setups. Sonos put the short-term fix at $20–30M, delayed two finished
+products, cut its revenue outlook, laid off about 100 staff, and its CEO stepped down in January 2025. **Lesson:**
+Kano basics and Jakob's Law; never remove a basic in a redesign, and run 1c rounds with heavy existing users first.
+Source: [Sonos Q3 2024 earnings call](https://www.fool.com/earnings/call-transcripts/2024/08/08/sonos-sono-q3-2024-earnings-call-transcript/); [MacRumors](https://www.macrumors.com/2025/01/13/sonos-ceo-steps-down-after-app-redesign)
+
+**Citibank — a $900M payment from unset fields (2020, failure).** Citi meant to send ~$7.8M of Revlon loan interest.
+In its Flexcube screen, "front" and "fund" also had to be set to an internal account; they were left empty, so ~$894M
+of principal went out. Three people approved it under a "six-eye" check, all believing the screen was right; lenders
+kept ~$500M until an appeals court ordered it returned in 2022. **Lesson:** sign-offs can't fix a broken conceptual
+model; before any money moves, state the outcome in words ("Pay ₦45,000 to 3 recipients") (Nielsen #1, #5).
+Source: [The Register](https://www.theregister.com/2021/02/19/citibank_money_mistake/); [Business Standard on the 2022 appeal](https://www.business-standard.com/amp/article/international/citigroup-s-epic-500-mn-blunder-ends-in-legal-victory-for-the-bank-122090900153_1.html)
+
+**Jumia — a light web app for 2G Africa (2016–17).** 75% of mobile connections in its markets were 2G and users feared
+app data costs. Jumia Travel's offline-first web app got 33% higher conversion than the old mobile site, 50% lower
+bounce, 12x the native apps' users, 80% less data to first transaction; web push recovered 9x more abandoned carts.
+**Lesson:** for Nigerian users page weight and offline tolerance are UX (section 7); build Tereka and Trameter
+booking web-first and light before asking for an install.
+Source: [web.dev: Jumia PWA](https://web.dev/case-studies/jumia); [web.dev: Jumia web push](https://web.dev/case-studies/jumia2016)
+
+**Safaricom — M-Pesa built for the phones people had (2005–07).** Basic handsets meant a SIM-toolkit menu, two
+languages (Swahili SMS within 160 characters) and a cheap agent phone instead of a POS. The pilot showed training was
+the hardest part and people used it in unplanned ways, so the 2007 launch focused on "Send Money Home"; 20,000+
+signed up in month one. **Lesson:** design for the dominant context (1a step 6), watch what users hack (step 2),
+then cut to that one job, as Tereka should with its single core action.
+Source: [Hughes and Lonie, M-PESA (Innovations, 2007)](https://files.ifi.uzh.ch/hilty/t/Literature_by_RQs/RQ%20304/2007_Hughes_Lonie_M-PESA-%20Mobile%20Money%20for%20the%20Unbanked%20Turning%20Cellphones%20into%2024-Hour%20Tellers%20in%20Kenya.pdf)
+
+**Booking.com — every UI change is an experiment (2017).** Staff across departments run over a thousand concurrent
+experiments; "every change, from entire redesigns and infrastructure changes to bug fixes, is wrapped in an
+experiment", with a searchable log of past wins and failures. **Lesson:** this is 1c's "did it move the number?"
+half; find problems in small rounds, then A/B test Trameter booking changes once traffic allows, and log every test.
+Source: [Democratizing online controlled experiments at Booking.com](https://arxiv.org/abs/1710.08217)
+
+**Domino's — the order a screen reader couldn't place (2019, failure).** Guillermo Robles, who is blind, couldn't
+order on Domino's site and app with his screen reader. In January 2019 the Ninth Circuit held the ADA covers them
+and rejected the "no clear rules" defence; the Supreme Court declined review that October. **Lesson:** section 7's
+accessibility floor is a legal duty; screen-reader-test Trameter booking and the Drive Button before EU or US launch.
+Source: [Ninth Circuit opinion summary](https://us9thcircuitcourtofappealsopinions.justia.com/2019/01/15/robles-v-dominos-pizza-llc); [CNBC](https://www.cnbc.com/2019/10/07/dominos-supreme-court.html)
+
+---
+
 ## 8. Where to look in `references/`
 
 | File | What it covers |

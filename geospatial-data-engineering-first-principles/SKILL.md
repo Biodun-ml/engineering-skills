@@ -435,6 +435,67 @@ a 3-D unit-vector KD-tree or a haversine BallTree has no edges at all (section 8
 
 ---
 
+## Real-world case files: how big companies did it
+
+Reviewer additions from public engineering sources (verified late 2026), not from the videos. Copy the lesson, not the scale.
+
+**Grab — Pharos: nearest driver by road, not straight line (2020).** Ranking by haversine
+picked drivers with long real drives. Pharos snaps GPS pings to OpenStreetMap road segments,
+keeps drivers in in-memory trees keyed by segment, and expands along the network to a count,
+distance or ETA limit (P99: 10 ms per update, 50 ms per query). **Lesson:** straight-line
+distance is the candidate filter (1b), not the final rank; re-rank Trameter's nearest
+airport or terminal by drive time where routing data exists.
+Source: [Pharos: searching nearby drivers on road network at scale](https://engineering.grab.com/pharos-searching-nearby-drivers-on-road-network-at-scale)
+
+**Uber — phone GPS is off by 50 m or more in cities (2018).** Buildings block and reflect
+satellite signals. Uber ray-traced each satellite's signal strength against 3D building maps
+to score candidate positions and fused that with the GPS fix in a particle filter.
+**Lesson:** a coordinate is a measurement with error; store its accuracy and never set a
+match tolerance tighter than it. Treat a Tereka or Trameter device location as a radius.
+Source: [Rethinking GPS: engineering next-gen location at Uber](https://www.uber.com/en-GB/blog/rethinking-gps/)
+
+**Airbnb — a fixed radius around the city centre (2013).** Results spilled into the wrong
+places (New York searches returned New Jersey) and distance penalties over-favoured the
+centre. Airbnb switched to the probability of a booking in each neighbourhood given the
+searched place, normalised by listing count; A/B tests were positive. **Lesson:** a centroid
+radius is the section 2 box at product level; once Drive Button has booking data, learn
+"near X" from what readers of an article about X actually book.
+Source: [Location Relevance at Airbnb](https://medium.com/airbnb-engineering/location-relevance-at-airbnb-12c004247b07)
+
+**MaxMind — a default point that became a family farm (failure, 2016).** Since 2002, IPs
+known only to be "in the US" resolved to 38°N 97°W, a Kansas farmyard: over 600 million IPs.
+The family got years of police visits and fraud accusations; MaxMind then moved the default
+into a lake. **Lesson:** never store "unknown" or "country-level" as a precise point (null
+island's cousin); keep a precision level or accuracy radius, and flag centroid-only
+GeoNames destinations so no product routes users to them.
+Source: [Missing the Point (Mapzen)](https://www.mapzen.com/blog/missing-the-point); [NZ Herald](https://www.nzherald.co.nz/the-country/news/how-a-quiet-us-home-wound-up-with-600-million-ip-addresses-and-a-world-of-trouble/BRXF7QZJMVPO4ZVOX6XBTNMRZM)
+
+**Strava — the heatmap that revealed military bases (failure, 2017–2018).** A heatmap of 700
+million public activities (1.4 trillion GPS points) exposed base outlines in Syria and
+elsewhere in January 2018. Strava then required login for street-level detail, hid
+low-activity roads, and refreshed monthly to drop data later made private. **Lesson:**
+aggregation does not anonymise sparse places; use minimum-count thresholds and honour
+deletions before publishing location stats (e.g. Riselist audience maps).
+Source: [Building the Global Heatmap](https://medium.com/strava-engineering/the-global-heatmap-now-6x-hotter-23fc01d301de); [Engadget, March 2018 changes](https://www.engadget.com/2018/03/13/after-exposing-secret-military-bases-strava-restricts-data-visi/)
+
+**Google — Open Buildings: mapping Africa's buildings (2021).** A U-Net on 30–50 cm imagery,
+trained on 1.75 million labelled buildings, produced 516 million footprints over 64% of
+Africa, each with a confidence score and a Plus Code where formal addresses do not exist;
+quality varies by region (rural, desert, large urban buildings). **Lesson:** in Nigeria,
+where OSM and addresses are thin, such layers fill gaps, but keep confidence and validate a
+local sample (section 5).
+Source: [Mapping Africa's Buildings with Satellite Imagery](https://research.google/blog/mapping-africas-buildings-with-satellite-imagery/)
+
+**Amazon India — geocoding loosely structured addresses (EMNLP 2022).** Tier-2/3 city
+addresses have misspellings, missing parts and local terms. Amazon trained address-text
+embeddings using past delivery geocodes as weak labels and H3 cells to define "same place",
+then geocoded new addresses from nearest neighbours (kernel density, 200 m bandwidth), scored
+against couriers' GPS. **Lesson:** for Lagos addresses, use confirmed past locations as
+labels and measure error in metres, not string match rate.
+Source: [Enabling delivery planning for loosely structured addresses](https://www.aboutamazon.in/md/news/tech-blog/enabling-delivery-planning-for-loosely-structured-addresses-in-emerging-geographies)
+
+---
+
 ## 10. Where to look in `references/`
 
 | File | Covers |

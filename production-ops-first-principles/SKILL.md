@@ -383,6 +383,67 @@ limits and prices before recommending.*
 
 ---
 
+## Real-world case files: how big companies did it
+
+Reviewer additions from public engineering sources (verified late 2026), not from the videos. Copy the lesson, not the scale.
+
+**GitLab — the database deletion and five backups that didn't work (2017).** While rebuilding
+replication, an engineer ran a delete on the primary thinking it was the secondary; ~300 GB went.
+The daily `pg_dump` had been failing silently (9.2 client vs 9.6 server, failure emails rejected
+for lacking DMARC), WAL archiving and DB disk snapshots were off, and backups had no owner. They
+restored from a 6-hour-old staging snapshot: ~18 hours down, ~5,000 projects, ~5,000 comments and
+~700 accounts' changes lost. **Lesson:** a backup is only real once a monitored, scheduled restore
+proves it (1d, Backup checklist); give Tereka's and Trameter's booking data a named owner and a
+heartbeat on the backup job. Source: [Postmortem of database outage of January 31](https://about.gitlab.com/blog/2017/02/10/postmortem-of-database-outage-of-january-31/)
+
+**Knight Capital — one missed server, one reused flag (2012).** A manual deploy copied new
+order-router code to seven of eight servers; no one checked. The new code reused a flag that, on
+the stale server, woke dead "Power Peg" code. In ~45 minutes it sent millions of orders (~4 million
+executions, 397M+ shares) and lost over $460M. 97 automated emails warned before market open, but
+nobody read them. **Lesson:** deploys go only through an automated pipeline with a version-skew
+check, dead code is deleted rather than left behind a flag, and a warning nobody reads is not an
+alert (1a, Delivery). Source: [SEC order, Knight Capital Americas](https://www.sec.gov/litigation/admin/2013/34-70694.pdf)
+
+**Cloudflare — a regex shipped everywhere at once (2019).** A WAF rule with a badly backtracking
+regex was pushed globally in seconds, because the rule-change procedure skipped the staged rollout
+used for code. CPUs hit ~100%, visitors got 502s for 27 minutes, and locked-out internal tools slowed
+the fix; a pre-built "global terminate" switch for the WAF ended it. Afterwards: staged rollouts
+for rules, CPU profiling in tests, a regex engine with runtime guarantees. **Lesson:** config, rules
+and prompts are deploys too, so canary them, and keep a kill switch per risky feature, such as one
+that turns the Drive Button's LLM step off. Source: [Details of the Cloudflare outage on July 2, 2019](https://blog.cloudflare.com/details-of-the-cloudflare-outage-on-july-2-2019/)
+
+**GitHub — automatic failover that made things worse (2018).** A 43-second network cut let the
+Orchestrator tool promote West Coast database primaries. Both coasts then held writes the other
+lacked, so GitHub chose "data integrity over site usability and time to recovery": 24 hours 11
+minutes of degraded service, webhooks paused, no user data lost. Fix: block cross-region primary
+promotion. **Lesson:** keep a human in the loop for database promotion (1d step 5), and when bookings
+or payments are at stake, prefer slow and correct to fast and inconsistent. Source: [October 21 post-incident analysis](https://github.blog/news-insights/company-news/oct21-post-incident-analysis/)
+
+**Meta — locked out of its own recovery path (2021).** A maintenance command, which a buggy audit
+tool failed to block, cut the whole global backbone; DNS servers then withdrew their BGP routes, so
+Meta's apps dropped off the internet and internal tools went with them. Engineers had to reach
+data centres in person, slowed by physical security. Earlier "storm" drills helped bring load back
+gradually. **Lesson:** make sure your lift points (rollback, flag, supplier pause) don't depend on
+the thing that's down, and drill the big failure before it happens. Source: [More details about the October 4 outage](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/)
+
+**Stripe — migrating hundreds of millions of live objects (2017).** Moving subscriptions out of the
+Customer record, Stripe used four steps: dual-write and backfill, switch reads, switch writes, then
+delete old data. GitHub's Scientist library compared old and new read paths in production, and the
+backfill found objects to migrate from offline database snapshots (Hadoop/Scalding) so it didn't
+load production. **Lesson:** expand/contract (1c) scales up unchanged; add a shadow comparison
+before switching reads, e.g. when Sam moves the master location dataset to a new schema. Source: [Online migrations at scale](https://stripe.com/blog/online-migrations)
+
+**Paystack (Nigeria) — automatic gateway switching (2026).** Payment gateways and banks fail often.
+Paystack's SWAN tool runs one monitor per gateway every minute: success rate over a window (example:
+10 minutes, at least 30 transactions), then disable, enable or escalate. Disabling removes the gateway
+from routing for a minimum period (example: 20 minutes); if it doesn't recover in time, PagerDuty
+pages on-call, and every action is logged to Slack. Metric labels such as bank and merchant are chosen
+deliberately because each one adds cardinality. **Lesson:** automate the supplier-pause lift point
+with a minimum sample size so one bad call can't flip it; this is the model for routing around a
+failing Viator or RateHawk endpoint. Source: [How Paystack uses monitoring and observability to keep payments reliable](https://paystack.com/blog/engineering-design/how-paystack-uses-monitoring-and-observability-to-keep-payments-reliable)
+
+---
+
 ## 8. Where to look in `references/`
 
 | Need | File (see INDEX.md) |

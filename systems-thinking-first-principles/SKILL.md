@@ -463,6 +463,61 @@ operations require experience with failure. Most useful in reviews: 3, 5, 7, 8, 
 
 ---
 
+## Real-world case files: how big companies did it
+
+Reviewer additions from public engineering sources (verified late 2026), not from the videos. Copy the lesson, not the scale.
+
+**Cloudflare — one regex, every server, at once (2019).** A new WAF rule with a backtracking regex
+drove every HTTP-serving CPU core to 100% worldwide: about 27 minutes of 502s, roughly 80% traffic
+loss. A CPU guard had been removed by mistake weeks earlier, and WAF rules skipped the canary
+stages other software used. Fixes: restore the guard, CPU-profile every rule in tests, staged rollout by default.
+**Lesson:** instant global pushes remove the delay a balancing check needs (Cook's latent time bombs); ship Drive Button prompt or template changes to a few blogs first. Source: [Details of the Cloudflare outage on July 2, 2019](https://blog.cloudflare.com/details-of-the-cloudflare-outage-on-july-2-2019/)
+
+**AWS — a race nobody failed, DynamoDB DNS (2025).** In us-east-1 a delayed DNS "Enactor" wrote a
+stale plan over a newer one, then another Enactor's cleanup deleted it, leaving the DynamoDB
+endpoint with no IP addresses; the state blocked automatic repair. Recovery then caused EC2's
+lease manager to collapse under its own backlog and NLB health checks to flap. AWS disabled the
+automation worldwide and added rate limits on recovery work and on capacity removal.
+**Lesson:** a classic non-failure accident: each controller acted on a belief that went stale (Leveson); in a RateHawk booking, re-check state at write time, not only before the wait. Source: [Summary of the Amazon DynamoDB Service Disruption](https://aws.amazon.com/message/101925)
+
+**Meta — the fix path ran through the broken thing (2021).** A maintenance command took down the
+whole backbone; an audit tool meant to block it had a bug. DNS servers then withdrew their BGP
+routes, internal tools that relied on DNS died, and engineers had to get physically into secured
+data centres. Regular "storm" drills helped them restore load in stages instead of all at once.
+**Lesson:** check that the controls and lift points operators need don't depend on the system they repair (Cook); keep Tereka's admin and status page off the main stack. Source: [More details about the October 4 outage](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/)
+
+**Knight Capital — dead code, live market (2012).** Knight left a defective function in its order
+router after a 2005 code move; a July 2012 deployment woke it. In the first 45 minutes of trading
+the router sent over 4 million orders while trying to fill 212 customer orders, lost more than
+$460 million, and later paid a $12 million SEC penalty under the market access rule.
+**Lesson:** latent failures wait for a trigger, and money paths need a hard stop the system can't argue with (Leveson's losses first); cap booking volume and spend per minute in Trameter. Source: [SEC Charges Knight Capital With Violations of Market Access Rule](https://www.sec.gov/news/press-release/2013-222)
+
+**Stripe — dissolving duplicate charges (2017).** Network failures leave clients unsure whether
+a charge happened, and naive retries either double-charge or, when many clients retry together,
+swamp a recovering server. Stripe made each request carry an Idempotency-Key so a retry returns
+the first result, and told clients to back off exponentially with random jitter.
+**Lesson:** Ackoff's dissolve, not solve: make the duplicate impossible, and damp the retry loop so it can't reinforce an outage; every Viator/RateHawk booking call needs both. Source: [Designing robust and predictable APIs with idempotency](https://stripe.com/blog/idempotency)
+
+**Uber — what happens when the balancing loop breaks (2015).** Surge pricing is a price signal
+that pulls drivers toward demand and thins requests. After a sold-out Madison Square Garden
+concert it held average waits to 2.6 minutes; during a New Year's Eve surge outage, unfulfilled
+requests rose to 25% and ETAs spiked to 8 minutes.
+**Lesson:** removing or muting a feedback signal (Meadows' "don't subsidise away your signals") shows up fast as queues; Riselist's creator rates are a signal too. Source: [The Effects of Uber's Surge Pricing: A Case Study](https://www.uber.com/blog/research/the-effects-of-ubers-surge-pricing-a-case-study)
+
+**Safaricom M-Pesa — agent float and rule beating (Kenya, 2015).** Float shortages ranked among
+the top three issues blocking mobile-money transactions. Interviews with 50 Kenyan agents found
+some rationing float to regulars, and some depositing only the bottom of a tiered-commission band
+(Ksh 3,550 for the same Ksh 14 as Ksh 5,000), which pushed customers to split deposits.
+**Lesson:** a tiered incentive breeds rule beating, and it doesn't show on provider dashboards; watch for it in Riselist payouts and Tereka partner fees, and check with mystery shopping. Source: [The "I don't have enough float" quandary (MicroSave)](https://www.microsave.net/2015/11/06/the-i-dont-have-enough-float-quandary/)
+
+**Google — error budgets as a pre-agreed balancing loop (2018).** The budget is the failure an
+SLO allows (99.9% leaves 0.1%). When it's overspent, feature work shifts to reliability, with a
+release freeze as a last resort agreed in advance. Spend caused by others isn't charged to
+developers, and a lifted freeze shouldn't release a pile-up of changes at once.
+**Lesson:** the rule replaces a person's call with a feedback loop both sides signed (Meadows' rules leverage); give Trameter's booking flow an SLO and a written overspend rule. Source: [SRE at Google: Good housekeeping for error budgets](https://cloud.google.com/blog/products/devops-sre/good-housekeeping-error-budgetscre-life-lessons)
+
+---
+
 ## 8. Where to look in `references/`
 
 | Need | File (see INDEX.md) |

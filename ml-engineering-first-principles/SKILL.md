@@ -448,6 +448,59 @@ than training, a retraining job, a drift alert, or heuristic vs GBM vs neural ne
 
 ---
 
+## Real-world case files: how big companies did it
+
+Reviewer additions from public engineering sources (verified late 2026), not from the videos. Copy the lesson, not the scale.
+
+**Booking.com — 150 models in production (KDD 2019).** Booking.com tested each model with randomised
+controlled trials on business metrics and found that a better offline model often did not raise business
+value (saturation, or a proxy such as clicks optimised instead of conversion). Adding about 30% latency cost
+about 0.5% conversion. For delayed labels they watched the model's output distribution (a smooth bimodal
+shape is healthy). **Lesson:** offline score is a filter, the A/B test is the verdict (§1 steps 3 and 10); time the Drive Button's ranking call too. Source: [150 successful ML models: 6 lessons learned at Booking.com](https://blog.acolyer.org/2019/10/07/150-successful-machine-learning-models/)
+
+**Airbnb — moving search ranking from GBDT to neural nets (2018).** A GBDT drove the early gains, then
+plateaued. The first network shipped was one hidden layer of 32 ReLUs, and it was booking-neutral against
+the GBDT; its value was proving the pipeline. Listing-ID embeddings overfit (a listing can be booked at most
+365 times a year); a multi-task model raised long views but left bookings flat; raw features saturated the
+loss until rescaled (z-score or log around the median). **Lesson:** "don't be a hero, in the beginning" (§1 step 8, §2.4); an engagement proxy is not bookings. Source: [Applying Deep Learning To Airbnb Search](https://arxiv.org/abs/1810.09591)
+
+**Netflix — the $1M prize blend that never shipped (2009–2012).** From the first Progress Prize
+(8.43% better, a blend of 107 algorithms) Netflix put only matrix factorisation (SVD) and RBMs into
+production. Its blog said the Grand Prize blend's extra accuracy "did not seem to justify the engineering
+effort", and the move to streaming changed what was worth predicting. **Lesson:** ablate and keep the
+components that pay (§2.3); a gain must beat its running cost, not just seed noise. Source: [Why Netflix never implemented the winning algorithm](https://www.techdirt.com/2012/04/13/why-netflix-never-implemented-algorithm-that-won-netflix-1-million-challenge/)
+
+**Uber — Michelangelo platform (2017).** Before it, teams built one-off serving systems and trained on what fit on a desktop.
+Michelangelo added a shared feature store (about 10,000 features, updated daily), a transformation DSL applied identically
+at training and prediction time, and prediction logs joined later to outcomes for live accuracy alerts (UberEATS delivery
+time: GBDT regression on 7-day and last-hour prep-time features). **Lesson:** one feature definition for training and serving,
+plus logged predictions, removes skew (§2.2, §2.8); Trameter can do this with one Python module and a log table. Source: [Meet Michelangelo](https://www.uber.com/us/en/blog/michelangelo-machine-learning-platform/)
+
+**Gojek (Indonesia) with Google Cloud — Feast feature store (2019).** Teams kept rebuilding the same
+features, defined them differently, and hit training/serving inconsistency because historical and live
+values lived in separate systems. Feast ingests batch and streaming data into both the warehouse and the
+serving store, queried by the same feature identifiers. **Lesson:** emerging-market scale problems are the
+same skew problems (§2.2); write feature definitions once, before you need a platform. Source: [Introducing Feast](https://cloud.google.com/blog/products/ai-machine-learning/introducing-feast-an-open-source-feature-store-for-machine-learning)
+
+**Instacart — availability model broken by the pandemic (2020).** From mid-March 2020 the share of items correctly
+predicted as available fell from 93% to 61%. Instacart cut the training window from several weeks to up to ten days and
+moved scoring from every three hours to hourly, recovering to about 85%. **Lesson:** monitor per window and retrain on
+fresh data when the world shifts (§2.8); Viator and RateHawk availability can shift the same way. Source: [Fortune, June 2020](https://fortune.com/2020/06/09/instacart-coronavirus-artificial-intelligence/)
+
+**Zillow — Zillow Offers shut down (2021, failure).** Zillow bought homes using price forecasts. In Q3 2021
+it bought at prices above its own later resale estimates, wrote down about $304M of inventory, wound the
+business down and cut about 25% of staff. The CEO said forecasting unpredictability "far exceeds what we
+anticipated". **Lesson:** when a model sets prices with real money, size the exposure to its error bars and
+gate it (§2.7, §2.9 calibration); never let a Tereka or booking model act alone on cash. Source: [Zillow Q3 2021 results](https://www.sec.gov/Archives/edgar/data/1617640/000161764021000085/q32021991.htm)
+
+**Safaricom and CBA (Kenya) — M-Shwari credit scoring (2012–2015).** With no loan history, the first scorecard used
+Safaricom telecom data (airtime, airtime credit, M-PESA use, tenure), trained on repayments of an airtime-credit product.
+Early 90-day non-performing loans were 6.1%; once M-Shwari's own repayment data existed, a scorecard built on it helped
+bring NPLs to about 2.2%. **Lesson:** start with a proxy label, then retrain on your own outcomes (§1 steps 2 and 11);
+for Tereka, log real outcomes from day one. Source: [How M-Shwari Works (CGAP/FSD Kenya, 2015)](https://www.findevgateway.org/sites/default/files/publications/files/how_m-shawri_works_-_the_story_so_far.pdf)
+
+---
+
 ## 7. Where to look in `references/`
 
 | Need | File (see INDEX.md) |

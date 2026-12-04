@@ -411,6 +411,67 @@ Written by the reviewer, not the teachers. Do not credit these to any video.
 
 ---
 
+## Real-world case files: how big companies did it
+
+Reviewer additions from public engineering sources (verified late 2026), not from the videos. Copy the lesson, not the scale.
+
+**Cloudflare — one regex took down the edge (2019, failure).** A new WAF rule containing a pattern
+like `.*(?:.*=.*)` went out globally at once; the backtracking regex engine pushed CPUs serving
+HTTP to nearly 100% across the network for about 27 minutes. Steps grow super-linearly with input
+(`x=` plus 20 x's: 555 steps; 5,353 with a trailing `;`). Fixes: move to re2/Rust regex (linear-time
+engines), restore CPU protection, profile every rule in tests, stage rollouts. **Lesson:** worst-case
+complexity of anything run on user input is a production property (step 4 of section 1); never run
+backtracking regex on supplier or blog text in the Drive Button hot path. Source: [Details of the Cloudflare outage on July 2, 2019](https://blog.cloudflare.com/details-of-the-cloudflare-outage-on-july-2-2019)
+
+**Discord — the cache was fine, the GC scanning it was not (2020).** The Read States service kept
+an LRU cache of tens of millions of entries per server; Go forced a garbage collection at least
+every 2 minutes and each one scanned the whole cache, causing regular latency spikes. Shrinking the
+cache made p99 worse (more database misses). The Rust rewrite had no spikes, used a BTreeMap for
+the LRU to cut memory, and later ran with 8 million read states per cache. **Lesson:** the
+dominant cost may be the runtime walking your structure, not your algorithm; measure the hot path
+before shrinking a cache that is doing its job. Source: [Why Discord is switching from Go to Rust](https://discord.com/blog/why-discord-is-switching-from-go-to-rust)
+
+**Discord — LSM storage, hot partitions and tombstones (2022).** Messages lived in Cassandra (LSM)
+partitioned by channel and time bucket; busy channels became hot partitions, compaction fell
+behind and GC pauses paged on-call. They added Rust data services that coalesce identical reads and
+route each channel to one instance by consistent hashing, then moved from 177 Cassandra nodes to 72
+ScyllaDB nodes (fetch p99 40–125 ms down to ~15 ms). The migration stalled at 99.9999% on
+uncompacted tombstones. **Lesson:** LSM deletes and compaction are real costs, and hot keys survive
+any hash ring (section 6 checklist). Source: [How Discord stores trillions of messages](https://discord.com/blog/how-discord-stores-trillions-of-messages)
+
+**Amazon — Dynamo's ring needed virtual nodes (2007).** Plain consistent hashing gave uneven load
+and ignored machine differences. Dynamo gave each node many tokens (virtual nodes) so a failed
+node's load spreads widely and bigger machines take more; its best scheme used fixed equal-sized
+partitions, cutting membership metadata by three orders of magnitude. Merkle trees find divergent
+replicas by comparing hashes top-down. **Lesson:** the textbook ring is a starting point; equal
+partitions plus vnodes is what survives growth (see section 8, "teaching vs production").
+Source: [Dynamo: Amazon's Highly Available Key-value Store (SOSP 2007)](https://www.cs.princeton.edu/courses/archive/fall15/cos518/papers/dynamo.pdf)
+
+**Stripe — four limiters, token bucket first (2017).** Stripe runs a per-user request-rate limiter
+(token bucket in Redis), a concurrent-requests limiter (example: 20 in flight), and two load
+shedders that reserve capacity for critical calls like charges. In one month the rate limiter
+rejected millions of requests and the worker shedder only 100. They dark-launch each limiter,
+fail open if Redis breaks, and keep kill switches. **Lesson:** a rate limiter is a data structure
+plus rollout discipline; build Trameter's per-supplier buckets the same way (section 9).
+Source: [Scaling your API with rate limiters](https://stripe.com/blog/rate-limiters)
+
+**Grab — nearest driver by road, not by crow (2020, Southeast Asia).** Their earlier service ranked
+drivers by haversine distance, so drivers across a river or highway looked close but were far by
+road. Pharos snaps drivers onto an OpenStreetMap road graph, stores them in adaptive radix trees,
+and runs incremental network expansion with two priority queues; p99 is 10 ms per location update
+and 50 ms per nearby search, accepting slight staleness. **Lesson:** cells or straight-line distance
+only pick candidates; routing must rank them, exactly the nearest-X rule in section 5 for Trameter
+airports and ferry terminals. Source: [Pharos: searching nearby drivers on road network at scale](https://engineering.grab.com/pharos-searching-nearby-drivers-on-road-network-at-scale)
+
+**GitHub — code search as an n-gram index, deduped first (2023).** Brute-force regex over 115 TB
+would tie up 2,048 cores for ~96 s per query. Blackbird (Rust) builds inverted indexes of n-grams
+(sparse grams, since plain trigrams give too many false positives), shards by Git blob ID so equal
+files are stored once and no repo becomes a hot shard, and dedup cuts 115 TB to ~28 TB unique;
+p99 per shard is ~100 ms. **Lesson:** dedup by content hash before indexing, and use a gram index
+for candidate generation, as with `pg_trgm` for place-name search. Source: [The technology behind GitHub's new code search](https://github.blog/engineering/architecture-optimization/the-technology-behind-githubs-new-code-search/)
+
+---
+
 ## 10. Where to look in `references/`
 
 | File | Covers |

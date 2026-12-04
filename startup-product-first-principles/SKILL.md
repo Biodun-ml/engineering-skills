@@ -452,6 +452,61 @@ they unblock users; grants are a driver's licence, not PMF *(Seibel; Graham; Cal
 
 ---
 
+## Real-world case files: how big companies did it
+
+Reviewer additions from public engineering sources (verified late 2026), not from the videos. Copy the lesson, not the scale.
+
+**Dropbox — a video instead of a product (2008).** Sync is hard to explain and slow to build, so
+Drew Houston tested demand with a short narrated demo video full of in-jokes for the Digg crowd.
+The beta waiting list went from 5,000 to 75,000 people overnight. **Lesson:** test the promise
+before the product (section 2, days 8–12); a 2-minute screen recording of the Drive Button on a
+real blog post is Trameter's cheap version. Source: [How DropBox Started As A Minimal Viable Product](https://techcrunch.com/2011/10/19/dropbox-minimal-viable-product/)
+
+**DoorDash — founders as drivers (2013).** After a macaroon shop manager showed them a stack of
+delivery orders she couldn't fill, the founders interviewed 200+ small-business owners, built
+"Palo Alto Delivery" in a few hours, and got the first order by phone about 30 minutes after
+launch on 12 January 2013. They delivered every order themselves, students by day, drivers by
+night; new hires still start with a week of driving. **Lesson:** do the service by hand before
+automating it (section 3, step 8), as Riselist does with campaigns. Source: [The DoorDash Story](https://medium.com/@DoorDash/the-doordash-story-b370c2bb1e5f)
+
+**Superhuman — measuring PMF and steering to it (2017–2018).** Asked users "How would you feel if
+you could no longer use Superhuman?"; only 22% said "very disappointed", below Sean Ellis's 40%
+bar. Narrowing to the personas who loved it (founders, managers, executives, business development)
+gave 33%. The roadmap then split half on what lovers loved, half on what held back the "somewhat
+disappointed"; within three quarters the score hit 58%. **Lesson:** checklist 6.3 can be a weekly
+number, segmented by who it's for; run it on Tereka's payday users. Source: [How Superhuman Built an Engine to Find Product/Market Fit](https://review.firstround.com/how-superhuman-built-an-engine-to-find-product-market-fit)
+
+**Slack — sell the horseback riding, not the saddle (2013).** Tiny Speck turned to Slack after its
+game Glitch shut down in November 2012. Two weeks before the July 2013 preview launch, Stewart
+Butterfield told staff that people don't buy "group chat"; Slack sells "organizational
+transformation": less information overload, less stress, better teams. **Lesson:** position on the
+outcome versus the status quo (section 5, Positioning); Drive Button sells "your posts earn from
+trips", not "a widget". Sources: [We Don't Sell Saddles Here (memo text)](https://www.alexanderjarvis.com/we-dont-sell-saddles-here-memo-from-slack/), [TechCrunch on Slack's launch](https://techcrunch.com/2013/08/14/say-hello-to-slack-the-newest-enterprise-social-network-and-the-latest-effort-from-flickr-co-founder-stewart-butterfields-tiny-speck)
+
+**Duolingo — find the one retention lever (2019–2023).** Duolingo modelled DAU as users moving
+between states and simulated each transition rate. Raising Current User Retention Rate (active
+yesterday and today) by 2% a month had the biggest DAU effect, confirmed with A/B tests; DAU grew
+4x since 2019. Later, with ~90% of DAU in one state, the average hid detail and they segmented
+further. **Lesson:** break "retention" into states and work the biggest lever; for Tereka, "planned
+again next payday" is the state that matters. Source: [Duolingo's Growth Model](https://blog.duolingo.com/growth-model-duolingo/)
+
+**M-PESA (Safaricom/Vodafone) — users bent the product to a new job (2005–2007).** A pilot built
+for Faulu Kenya microfinance borrowers to repay loans by phone (part-funded by nearly GBP 1m from
+DFID's challenge fund, started October 2005) saw users send money to relatives, pay traders, and
+use it as an overnight safe. The team dropped loan repayment and launched in March 2007 on "Send
+Money Home" with three features; 20,000+ customers registered in month one, ahead of plan.
+**Lesson:** watch what users do, not what you planned (section 5, PMF), and cut v1 to the job they
+chose. Source: [Hughes and Lonie, M-PESA: Mobile Money for the "Unbanked" (Innovations, 2007)](https://files.ifi.uzh.ch/hilty/t/Literature_by_RQs/RQ%20304/2007_Hughes_Lonie_M-PESA-%20Mobile%20Money%20for%20the%20Unbanked%20Turning%20Cellphones%20into%2024-Hour%20Tellers%20in%20Kenya.pdf)
+
+**Quibi — failure: $1.75B with no proof of pull (2020).** Launched in April 2020 with a 90-day
+free trial and $5/month plans, it shut down about six months later. The founders' letter said
+either "the idea itself wasn't strong enough to justify a standalone streaming service" or the
+timing was wrong, probably both; it never published subscriber numbers. **Lesson:** money and big
+names cannot replace the core loop (section 1); cheap tests before scale, and installs are not
+actives. Source: [PBS NewsHour: Quibi shutting down just months after launch](https://www.pbs.org/newshour/arts/short-video-app-quibi-shutting-down-just-months-after-launch)
+
+---
+
 ## 11. Where to look in `references/`
 
 | File | What it covers |

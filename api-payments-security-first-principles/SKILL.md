@@ -453,6 +453,69 @@ negative transfer; a real Coinbase logic bug allowed effectively unlimited money
 
 ---
 
+## Real-world case files: how big companies did it
+
+Reviewer additions from public engineering sources (verified late 2026), not from the videos. Copy the lesson, not the scale.
+
+**Stripe — idempotency keys as a public API contract (2017).** Networks fail mid-request, so a client
+cannot tell "charge never arrived" from "charge succeeded, reply lost". Stripe lets clients send an
+`Idempotency-Key` header on POSTs: on a retry with the same key the server returns the stored result
+instead of charging again. Clients retry with exponential backoff (wait ~2^n) plus random jitter so
+recovering servers are not hit by a thundering herd. **Lesson:** make the key part of your booking API
+contract (procedure step 7, checklist B); Trameter's Viator/RateHawk book calls need the same pattern.
+Source: [Designing robust and predictable APIs with idempotency](https://stripe.com/blog/idempotency)
+
+**GitHub — mass assignment on the public-key form (2012).** A user exploited the SSH public-key update
+form to attach his key to the `rails` organisation and pushed a commit to prove it. GitHub's stated root
+cause was a "failure to properly check incoming form parameters" (mass assignment); three accounts were
+compromised, the fix shipped about an hour after detection, followed by a full code audit.
+**Lesson:** allow-list writable fields per endpoint (BOPLA, step 3); AI-written `Model.update(req.body)`
+is the same bug. Source: [Public Key Security Vulnerability and Mitigation](https://github.blog/news-insights/the-library/public-key-security-vulnerability-and-mitigation/)
+
+**Facebook — "View As" token theft (2018).** Three bugs chained: View As wrongly offered a video upload
+box, a 2017 uploader change minted an access token with mobile-app permissions, and that token was issued
+for the profile being viewed, not the viewer. Attackers harvested tokens for almost 50 million accounts;
+Facebook reset tokens for those plus 40 million more as a precaution (about 90 million re-logins).
+**Lesson:** bearer tokens are passwords, and features that "act as another user" need their own threat
+model; keep a one-step "revoke all sessions" runbook (section 7). Source: [Security Update](https://about.fb.com/news/2018/09/security-update)
+
+**Uber — cloud key in a code repo, then a cover-up (2014, 2016).** In 2014 an intruder used an AWS key
+posted publicly on GitHub. In 2016 attackers entered Uber's private GitHub with reused passwords, found an
+AWS key, and downloaded unencrypted data: ~25.6M names and emails, 22.1M names and phone numbers, 607,000
+driver's licence numbers. Uber paid them $100,000 through its bug bounty and told users only a year later;
+the FTC expanded its order. **Lesson:** no keys in any repo, private included; MFA on code hosts; encrypt
+at rest; the NDPA 72-hour clock means disclosure is not optional for Tereka. Source: [FTC revised analysis, Uber](https://www.ftc.gov/system/files/documents/cases/1523054_uber_technologies_revised_analysis.pdf)
+
+**GitHub/npm — stolen OAuth tokens from integrators (2022).** Attackers used OAuth user tokens stolen
+from Heroku and Travis CI (not from GitHub) to clone private repos of dozens of organisations. One npm repo
+held an AWS key, which gave access to npm's production infrastructure; that access triggered detection.
+**Lesson:** every "connect your account" integration is a credential you hold for someone else: minimal
+scopes, encrypted storage, fast revocation (Riselist's TikTok connect), and no secrets in source.
+Source: [Security alert: stolen OAuth user tokens](https://github.blog/news-insights/company-news/security-alert-stolen-oauth-user-tokens/)
+
+**Cloudflare — the four credentials nobody rotated (2023, postmortem).** After the October 2023 Okta
+breach, Cloudflare rotated thousands of leaked credentials but missed one service token and three service
+accounts believed unused. A nation-state attacker used them to read Jira/Confluence and view 120 of 11,904
+repos. Response: more than 5,000 credentials rotated, 4,893 systems triaged, every machine reimaged.
+**Lesson:** keep a secrets inventory with owners, and rotate *everything* in scope, including "unused"
+keys (checklist E). Source: [Thanksgiving 2023 security incident](https://blog.cloudflare.com/thanksgiving-2023-security-incident)
+
+**Monzo — card PINs in log files (2019).** PINs were kept properly in a locked-down store, but a code
+path also wrote some into encrypted logs that engineers could read, affecting under a fifth of UK customers.
+Monzo cut access, shipped app fixes overnight, deleted the copies and asked affected users to change PINs;
+it reported no outside access and no fraud. **Lesson:** the secure store does not matter if logging copies
+the secret elsewhere; redact by allow-list before logs exist (section 7, logging). Tereka's logs and LLM
+traces need the same rule. Source: [We've fixed an issue storing some customers' PINs](https://monzo.com/blog/2019/08/05/weve-fixed-an-issue-storing-some-customers-pins)
+
+**Paystack (Nigeria) — layered controls on money movement (c. 2024).** Paystack lets merchants lock API
+keys to up to ten allow-listed IPs per environment, enforce 2FA/passkeys and six default team roles, and
+require OTP or link-based approval before a transfer leaves the account; an in-house risk engine scores
+transactions and flags merchants whose fraud ratio crosses a set threshold. **Lesson:** a valid secret key
+should not be enough to move money; add IP allow-lists, role limits and a human approval step for
+payouts (step 6, checklist B) on Tereka and Riselist payouts. Source: [How Paystack protects your business from cyber fraud](https://paystack.com/blog/engineering-design/how-paystack-protects-your-business-from-cyber-fraud)
+
+---
+
 ## 8. Where to look in `references/`
 
 | Need | File (see INDEX.md) |

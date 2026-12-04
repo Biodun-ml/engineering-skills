@@ -442,6 +442,65 @@ articles into bookable trips), all on a 16 GB laptop. Use these notes only in th
 
 ---
 
+## Real-world case files: how big companies did it
+
+Reviewer additions from public engineering sources (verified late 2026), not from the videos. Copy the lesson, not the scale.
+
+**Booking.com — 150 production models, offline wins that did not pay (2019).** Booking.com reviewed
+about 150 customer-facing ML models and found that better offline model performance does not
+always produce business gains (saturation, proxy metrics like clicks, models that agree). Every
+model's value was measured with an RCT on business metrics, often triggered only on eligible or
+disagreeing cases. A synthetic-latency test showed ~30% more latency cost ~0.5% conversion.
+**Lesson:** an offline metric is a proxy, so judge a Drive Button matcher or ranker by a randomised
+test on bookings with latency as a guardrail (§2 Model evaluation, OEC). Source: [150 successful machine learning models: 6 lessons learned at Booking.com (KDD 2019)](https://www.kdd.org/kdd2019/accepted-papers/view/150-successful-machine-learning-models-6-lessons-learned-at-booking.com)
+
+**Airbnb — the price-filter test that "won" on day 7 (2014).** Raising the search max-price filter
+from $300 to $1,000 hit p<0.05 after 7 days with a ~4% lift; left to run, it ended at practically
+zero. Airbnb built a time-dependent p-value threshold, strict early and relaxing later. A redesign
+that looked flat overall was broken only in older Internet Explorer; fixed, IE showed a >2% gain.
+**Lesson:** fix the horizon or use a sequential design, and slice by browser/country to hunt bugs,
+correcting for the many slices (§2 Peeking; Twyman's law). Source: [Experiments at Airbnb](https://medium.com/airbnb-engineering/e2db3abf39e7)
+
+**DoorDash — switchbacks when units share a pool (2021).** Deliveries draw on one shared Dasher
+pool, so per-delivery A/B splits violate SUTVA. DoorDash randomises region x time-window units
+and still measures per delivery. Ignoring that clustering gave a false-positive rate of at least
+70% in their simulations; they use cluster-robust SEs, bootstrap or the delta method, plus CUPAC.
+**Lesson:** when arms share inventory or prices (Viator/RateHawk stock, one blog's readers),
+randomise at the cluster level and set effective n to the clusters (§3 A/B checklist). Source: [The 4 Principles DoorDash Used to Increase Its Logistics Experiment Capacity by 1000%](https://careers.doordash.com/?p=5557)
+
+**Spotify — picking a sequential test by how data arrives (2023).** Spotify simulated group
+sequential tests (GST), mSPRT/always-valid inference and Bonferroni (100,000 runs). With a correct
+sample-size estimate, GST reached ~0.90-0.93 power vs ~0.72 for always-valid methods at a 0.2 SD
+effect; GST's false positives inflated to ~7% when the sample was underestimated. They use GST
+because data lands in daily batches over a few weeks. **Lesson:** "can I peek?" has a real answer:
+GST when n is known from the power analysis, always-valid when it isn't (§2 Peeking). Source: [Choosing a Sequential Testing Framework](https://engineering.atspotify.com/2023/3/choosing-sequential-testing-framework-comparisons-and-discussions)
+
+**Zillow Offers — a price model trusted with the balance sheet (2021, failure).** Zillow bought
+homes at prices its model expected to resell above. It took a ~$304M Q3 inventory write-down,
+expected $240-265M more in Q4, shut the business and cut ~25% of staff; the CEO said "the
+unpredictability in forecasting home prices far exceeds what we anticipated."
+**Lesson:** a point prediction is not a decision; carry the uncertainty into the action and size
+the downside (§1 step 7, "points are decisions"); same for any Tereka forecast shown as a plan.
+Source: [Zillow Group Q3 2021 results and wind-down of Zillow Offers](https://investors.zillowgroup.com/news-and-events/news/news-details/2021/Zillow-Group-Reports-Third-Quarter-2021-Financial-Results--Shares-Plan-to-Wind-Down-Zillow-Offers-Operations/default.aspx)
+
+**Google Flu Trends — big data overfit, then drifted (2008-2013, failure).** GFT was fitted by
+screening 50 million search terms against 1,152 CDC data points. It missed high in 100 of 108
+weeks from August 2011 and in February 2013 predicted more than double the CDC's flu visits; even
+3-week-old CDC data forecast better. The authors blame that overfit-prone search plus "algorithm dynamics" (Google
+changing search itself). **Lesson:** many features against few labels needs held-out, time-aware
+validation and a dumb baseline; monitor drift when the data source is someone else's product
+(supplier APIs, TikTok). Source: [The Parable of Google Flu: Traps in Big Data Analysis (Science, 2014)](https://dash.harvard.edu/handle/1/12016836)
+
+**M-Pesa (Kenya) — measuring a causal effect without an RCT (2016).** Suri and Jack followed ~1,600
+households since 2008 and used the growth in M-Pesa agents within 1 km of each household as
+exposure, rather than self-selected usage. Access lifted an estimated 194,000 households (~2%) out
+of extreme poverty; for female-headed households, consumption rose ~18.5% and savings ~22%.
+**Lesson:** when users choose the treatment, find an exposure they did not choose and state the
+assumption it needs (§2 Causal, quasi-experimental bullet); relevant to measuring Tereka's effect
+on savings. Source: [Mobile-money services lift Kenyans out of poverty (MIT News, on Science 2016)](https://news.mit.edu/2016/mobile-money-kenyans-out-poverty-1208)
+
+---
+
 ## 7. Where to look in `references/`
 
 Index of all 32 videos with line numbers: `references/INDEX.md`.

@@ -301,6 +301,62 @@ Morris MapReduce; ByteByteGo; Arpit Aurora/Bitcask; Pavlo)*
 
 ---
 
+## Real-world case files: how big companies did it
+
+Reviewer additions from public engineering sources (verified late 2026), not from the videos. Copy the lesson, not the scale.
+
+**Stripe — Idempotency-Key on every mutating POST (2017).** Networks drop requests and responses, so a client can't tell
+whether a charge happened. Clients send a unique `Idempotency-Key`; a retry with the same key either runs the work for the
+first time, resumes it, or gets back the cached original result. Clients retry with exponential backoff plus jitter.
+**Lesson:** the "unknown" branch is solved by a key the caller owns; Trameter's booking endpoint should accept one from
+the Drive Button widget and send its own to Viator/RateHawk. Source: [Designing robust and predictable APIs with idempotency](https://stripe.com/blog/idempotency)
+
+**Airbnb — Orpheus, avoiding double payments (2019).** Payments crossed many services with no 2PC. Every call is split into
+pre-RPC (record intent in the DB), RPC (network only, no DB), post-RPC (record result and whether it is retryable), each DB
+phase one transaction. Keys are random per request or deterministic per entity (e.g. `payment-1234-refund`); leases outlast
+the RPC timeout; 5xx retryable, 4xx not; idempotency reads go to the primary because replica lag could re-run a payment.
+They report five nines of payment consistency while volume doubled. **Lesson:** this is the "record intent, act, verify"
+procedure made into a library; a mislabelled error class means stuck requests or double charges. Source: [Avoiding Double Payments in a Distributed Payments System](https://medium.com/airbnb-engineering/avoiding-double-payments-in-a-distributed-payments-system-2981f6b070bb)
+
+**Netflix — adaptive concurrency limits (2018).** Hand-tuned limits went stale after autoscaling, deploys and partial
+outages, and unbounded queues led to timeouts and cascading failure. Each server now estimates its limit from Little's law
+and a latency gradient (min latency / current latency), raising it while latency is flat and cutting it when queues form;
+excess requests are rejected in under a millisecond. Open-sourced as `Netflix/concurrency-limits`. **Lesson:** cap
+in-flight work by measured latency, not a guessed number; the same idea fits a per-supplier cap when Viator slows down.
+Source: [Performance Under Load](https://netflixtechblog.medium.com/performance-under-load-3e6fa9a60581)
+
+**Amazon — avoiding insurmountable queue backlogs (2019).** A backlog after an outage can take as long again to drain at
+double capacity. AWS shuffle-shards customers onto a few queues each (Lambda async), sidelines over-rate traffic and old
+messages to spillover queues so fresh work goes first, alarms on age of the oldest message, drops stale sync messages by
+TTL, and heartbeats long jobs so visibility timeouts don't cause duplicate processing. **Lesson:** queue depth is not
+enough; watch message age and keep bulk location syncs from starving live bookings. Source: [Avoiding insurmountable queue backlogs](https://builder.aws.com/content/3EuRcgkTP1MI0c7zM8W6HL3WIqA/avoiding-insurmountable-queue-backlogs)
+
+**Discord — trillions of messages and hot partitions (2023).** One busy channel overloaded a Cassandra partition and, through
+quorum reads, slowed the whole cluster. They put Rust data services in front of the DB that coalesce identical concurrent
+reads into one query, routed by consistent hash on channel ID, then moved 177 Cassandra nodes to 72 ScyllaDB nodes (cutover
+May 2022); p99 history reads fell from 40–125 ms to 15 ms. **Lesson:** single-flight in front of a hot key is a cheap fix
+before a new database; a viral blog post hitting one Drive Button trip is the same shape. Source: [How Discord Stores Trillions of Messages](https://discord.com/blog/how-discord-stores-trillions-of-messages)
+
+**GitHub — 43 seconds that became 24 hours (2018, postmortem).** A 43-second network cut during maintenance let the MySQL
+failover tool promote West Coast primaries; both coasts then held writes the other lacked (954 on one busy cluster). GitHub
+chose data integrity over speed, paused webhooks and Pages builds, and ran degraded for 24 hours 11 minutes. Fixes: no
+cross-region primary promotion, finer-grained status reporting, fault-injection testing. **Lesson:** automated failover
+without fencing creates split brain, and "stop the bleeding" can mean pausing side effects. Source: [October 21 post-incident analysis](https://github.blog/2018-10-30-oct21-post-incident-analysis/)
+
+**Paystack — message-queue failure leaves customers debited without value (2019, postmortem).** From about 11 pm WAT on
+8 Aug 2019, posting to a messaging system failed, so some customers were debited but got no receipt or value; issues were
+intermittent until 11 Aug. Engineers paused queuing, rerouted away from the dependency, and ran a script to resend receipts
+and events for successful payments. **Lesson:** an outbox plus a replay job is what lets you repair "paid but not
+delivered"; Tereka and Trameter need one before launch. Source: [Details of the Paystack outage on August 9, 2019](https://paystack.com/blog/company-news/august-9-outage)
+
+**Paystack — SWAN auto-disables failing gateways (undated post).** Banks and gateways in Nigeria fail often and briefly. A
+cron job evaluates each gateway every minute (e.g. success rate over the last 10 minutes, acting only after at least 30
+transactions), disables it for a minimum period to prevent flapping, lets the normal router pick another, and pages on-call
+if it doesn't recover. **Lesson:** a circuit breaker per supplier, judged on business success rate with a minimum sample,
+works well; Trameter can route around a failing supplier the same way. Source: [How Paystack uses monitoring and observability to keep payments reliable](https://paystack.com/blog/engineering-design/how-paystack-uses-monitoring-and-observability-to-keep-payments-reliable)
+
+---
+
 ## 5. Where to look in `references/`
 
 | Need | File (see INDEX.md for line numbers) |

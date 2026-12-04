@@ -425,6 +425,60 @@ this slow?".
 
 ---
 
+## Real-world case files: how big companies did it
+
+Reviewer additions from public engineering sources (verified late 2026), not from the videos. Copy the lesson, not the scale.
+
+**Knight Capital — dead code plus a reused flag (2012).** Knight stopped using its "Power Peg" code in 2003
+but left it on production servers. July 2012 code repurposed the flag that once switched it on, and a technician
+missed one of eight servers; on 1 August, 212 orders became 4 million executions in ~45 minutes, a $460M loss.
+**Lesson:** delete dead code and never give an old flag or field a new meaning; add new, migrate, delete old (Beck).
+Source: [SEC order 34-70694](https://www.sec.gov/litigation/admin/2013/34-70694.pdf)
+
+**GitHub — replacing the merge button's engine (2015).** A slow merge that shelled out to Git was replaced by an
+in-memory libgit2 path run beside it under Scientist: old result always returned, new one compared, mismatches
+logged. From 1% of traffic, tens of millions of merges were checked, 2 Git bugs and 3 slow paths found, old code deleted.
+**Lesson:** for a risky rewrite (supplier adapter, matcher), run old and new on real input and diff before switching.
+Source: [Move Fast and Fix Things](https://github.blog/engineering/engineering-principles/move-fast/)
+
+**Dropbox — gradual typing of 4 million lines (2019).** Mypy coverage grew from ~420,000 annotated lines (end 2016)
+to almost 4 million in three years, via stricter rules for new code, weekly coverage reports and typing shared
+library modules first; incremental caching and a daemon cut most checks to a few seconds.
+**Lesson:** Feathers' "lean on the compiler" works on old code if you go strict on new and shared core code first.
+Source: [Our journey to type checking 4 million lines of Python](https://dropbox.tech/application/our-journey-to-type-checking-4-million-lines-of-python)
+
+**Stripe — old API versions kept out of core code (2017).** Each breaking change is a "version change module"
+(docs plus a response transform); core code renders the latest version, then walks back through modules to the
+caller's pinned version. Changes with side effects break this and are avoided.
+**Lesson:** one current internal model, compatibility as small ordered transforms at the edge (e.g. Drive Button payloads).
+Source: [APIs as infrastructure](https://stripe.com/blog/api-versioning)
+
+**Shopify — modular monolith instead of microservices (2019).** A Rails codebase with 1,000+ developers had fragile
+code and slow tests. ~6,000 classes were regrouped by domain (orders, billing, tax), each with a public API and its
+own data, and a CI tool (Wedge) flagged cross-component calls; later the tax engine could be swapped out.
+**Lesson:** coupling, not repo count, drives cost; draw domain boundaries with checked public interfaces first.
+Source: [Deconstructing the Monolith](https://shopify.engineering/deconstructing-monolith-designing-software-maximizes-developer-productivity)
+
+**Uber — automated removal of stale feature flags (2020).** Obsolete flags left dead branches that confused readers,
+slowed builds and could become reachable by mistake. Piranha simplifies flag checks, deletes unreachable branches and
+their tests, and sends the diff to the flag's author; about 2,000 stale flags were removed.
+**Lesson:** every flag or experiment gets a removal date; deletion is part of the work, not a later cleanup project.
+Source: [Introducing Piranha](https://www.uber.com/blog/piranha/)
+
+**Cloudflare — an unhandled error in a config loader (2025).** A permissions change caused duplicate rows that
+doubled a generated feature file past a preallocated 200-feature limit; proxy code called `unwrap()` on the error,
+panicked, and served HTTP 5xx for ~6 hours. Fixes: treat internal config like user input; more kill switches.
+**Lesson:** never trust your own pipeline's output; parse it at the edge and fall back to the last good version.
+Source: [Cloudflare outage on 18 November 2025](https://blog.cloudflare.com/18-november-2025-outage/)
+
+**Paystack — 11 payment databases upgraded, zero incidents (2026).** Moving 11 Aurora MySQL 5.7-based clusters to
+MySQL 8.0, they froze schema changes, ran the upgrade checker (caught newly reserved keywords), tested ORM behaviour
+and query plans in staging, rehearsed dry runs and kept a rollback path; done in under 2 hours of a 3-hour window.
+**Lesson:** "do not assume backward compatibility. Verify it": pin behaviour and rehearse before Tereka/Trameter upgrades.
+Source: [Zero incident migration across 11 production databases](https://paystack.com/blog/engineering-design/how-we-pulled-off-a-zero-incident-migration-across-11-production-databases)
+
+---
+
 ## 7. Where to look in `references/`
 
 | Need | File (see INDEX.md) |

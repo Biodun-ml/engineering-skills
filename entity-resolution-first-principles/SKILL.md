@@ -438,6 +438,63 @@ linking is stacking the datasets and deduping. *(Linacre; Resnick; Goyal)*
 
 ---
 
+## Real-world case files: how big companies did it
+
+Reviewer additions from public engineering sources (verified late 2026), not from the videos. Copy the lesson, not the scale.
+
+**Facebook — deduplicating user-created Places (2014).** Users who could not find a venue (typo, abbreviation, searching from far
+away) created a new one, so duplicates piled up, some miles from the real site. Facebook learned which words in a name are the
+identifying "core" and which are local background ("Central Park" vs "Central Park Cafe"), per map tile, and reached 90% recall at
+90% precision on names alone, beating edit distance and TF-IDF. **Lesson:** generic-token weighting must be local, so learn
+"hotel", "beach" and "Lagos" weights per area for Trameter's places. Source: [Deduplicating a Places Database (WWW
+'14)](https://archives.iw3c2.org/www2014/proceedings/proceedings/p409.pdf)
+
+**Grab — GrabFood restaurants to map POIs in Southeast Asia (2020).** Grab linked ~200K restaurants to ~150M POIs in Singapore,
+Malaysia, Indonesia and the Philippines. Blocking was same geohash-6 cell plus top-K nearest and a name-distance cut; features
+were great-circle distance, Jaro/Levenshtein on name and street; tree models, trained per country from ~500 seed labels grown by
+model-assisted labelling. Only ~38% of restaurants found any POI match. **Lesson:** emerging-market place data is sparse and
+messy, so expect many true non-matches, add neighbour cells (one cell drops border pairs) and report P/R per country, not
+accuracy. Source: [Spatial Entity Resolution between Restaurant Locations and Transportation Destinations in Southeast
+Asia](https://www.scitepress.org/Papers/2020/94166/pdf/index.html)
+
+**Foursquare — Kaggle location-matching competition (2022).** Foursquare released 1M simulated POI pairs; 1,290 data scientists
+made 22,050 submissions. Winning teams converged on the same shape: candidates from geographic proximity plus TF-IDF or
+embeddings, a cheap LightGBM to cut to the top ~40 per record, then heavier pairwise models (string distances, coordinates,
+transformers), with graph post-processing on top. **Lesson:** spend cheap compute on recall and expensive compute only on
+survivors, which is the bm25s top-k then score design in section 6. Source: [Finding The Right (POI)
+Match](https://foursquare.com/resources/blog/developer/finding-the-right-poi-match/)
+
+**lastminute.com — hotel dedup across suppliers (2023).** The same hotel arrived from several suppliers under different names
+("Hotel Mayorazgo" vs "Hotel Mayorazgo Plus"), showing as duplicate listings at different prices. The old job ran inside a
+monolith over HTTP calls and took nearly 21 days; the rebuild cut it to 8 hours, added rules from an external mapping provider,
+validated changes in dry runs with the Quality team, and stayed conservative because wrong hotel merges are costly. **Lesson:**
+this is Trameter's Viator/RateHawk problem; batch the data path, dry-run every rule change against a gold set, and bias toward
+false negatives. Source: [Hotel Data Deduplication](https://technology.lastminute.com/hotel-deduplication/)
+
+**Overture Maps Foundation — stable IDs for conflated places (2023–25).** GERS gives each conflated feature a global ID. Places
+match on history first: if a source record already had an ID last release, it keeps it and scoring is skipped. Moves beyond a few
+hundred metres, or name changes, can mint new IDs; splits and merges retire old IDs with no old-to-new mapping, so consumers must
+re-match "removed" IDs. Bridge files map each source record_id (e.g. OSM ID) to its GERS ID. **Lesson:** carry IDs forward,
+publish a lineage table like the bridge files, and publish a superseded-by map Overture lacks. Sources: [GERS
+stability](https://docs.overturemaps.org/gers/stability), [Bridge files](https://docs.overturemaps.org/gers/bridge-files/)
+
+**Amazon — finding bad clusters after the fact (2021).** Product "variation families" (same shoe, different size/colour) go wrong
+through poor seller data, earlier wrong merges, items changing over time, or bad actors. Amazon treated "should this cluster be
+split?" as graph classification with GNNs, on ~15K human-audited families where over 40% of audited families were flagged
+inconsistent. **Lesson:** incremental ER needs a split path and an audit of existing clusters, not only new-record matching; for
+Trameter, re-check clusters whose min edge score or size looks off each run. Source: [Graph Neural Networks for Inconsistent
+Cluster Detection in Incremental Entity Resolution](https://arxiv.org/pdf/2105.05957)
+
+**TransUnion — name-only matching against the OFAC list (failure, 2011–2021).** TransUnion's OFAC Name Screen flagged consumers as
+possible matches to a US government list of terrorists and criminals by comparing only first and last names. Sergio Ramirez was
+refused a car in 2011 after a false hit; a class of 8,185 people followed and a jury awarded over $60 million (the Supreme Court
+later limited who could recover, 5–4, in 2021). **Lesson:** a common-name exact match is weak evidence (term frequency), and a
+high-cost decision needs corroborating fields and a review band; this applies directly to Sam's Jev sanctions-screening tests and
+any Tereka identity checks. Source: [TransUnion LLC v. Ramirez, 594 U.S.
+(2021)](https://supreme.justia.com/cases/federal/us/594/20-297)
+
+---
+
 ## 8. Where to look in `references/`
 
 | Need | File (see INDEX.md) |

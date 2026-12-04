@@ -457,6 +457,61 @@ articles to products, a tool an agent calls, or "why is this result on top?".
 
 ---
 
+## Real-world case files: how big companies did it
+
+Reviewer additions from public engineering sources (verified late 2026), not from the videos. Copy the lesson, not the scale.
+
+**Airbnb — deep learning for search ranking came in steps (2018).** A GBDT ranker had plateaued; the
+first neural net was booking-neutral, and the breakthrough was a LambdaRank pairwise loss on booked vs
+not-booked listings (10x data, 1.7B pairs, came later). Listing-ID embeddings overfit (a listing can be
+booked at most 365 times a year); a multi-task model raised long views but not bookings. **Lesson:** beat a
+tuned tree baseline with a ranking loss on the real label, bookings. Source: [Applying Deep Learning to Airbnb Search](https://arxiv.org/abs/1810.09591)
+
+**Airbnb — listing embeddings from click sessions (2017–2018).** 32-d vectors for 4.5M listings, trained
+word2vec-style on 800M+ click sessions, with the booked listing as global context and extra negatives from
+the same market. kNN filtered to same market and available dates lifted similar-listings CTR 21%.
+**Lesson:** session co-occurrence gives cheap in-domain embeddings; for Trameter, take negatives from the
+same city and filter on availability before kNN. Source: [Listing Embeddings in Search Ranking](https://medium.com/airbnb-engineering/listing-embeddings-for-similar-listing-recommendations-and-real-time-personalization-in-search-601172f7603e)
+
+**Netflix — the $1M Prize blend never shipped (2007–2012).** The first Progress Prize (8.43%) blended 107
+algorithms. Netflix rebuilt the best two (matrix factorisation, RBMs) for 5B+ ratings instead of 100M and
+shipped them; the Grand Prize ensemble's extra accuracy "did not seem to justify the engineering effort",
+and streaming had moved the goal from predicting stars to ranking a page. **Lesson:** an offline metric win
+is not a product win; ship what you can run. Source: [Amatriain (Netflix), Mining Large Streams of User Data](https://chbrown.github.io/kdd-2013-usb/workshops/BIGMINE/doc/a0-amatriain.pdf)
+
+**YouTube — changing the reward from views to watch time (2012).** Search and suggestions tuned for views
+"rewarded videos that were successful at attracting clicks"; re-optimising for watch time gave "less
+clicking, more watching". **Lesson:** the label is the product (section 3, step 1); for the Drive Button,
+grade bookings above clicks so a ranker cannot win with eye-catching but irrelevant buttons.
+Source: [YouTube Now: Why We Focus on Watch Time](https://blog.youtube/news-and-events/youtube-now-why-we-focus-on-watch-time/)
+
+**Amazon — item-to-item collaborative filtering (1990s onward).** Amazon precomputed offline a related-items
+table ("people who buy X are unusually likely to buy Y"), so serving is a lookup that scales to hundreds of
+millions of users. Raw co-purchase counts mislead (heavy buyers make everything look related); a
+(observed − expected)/√expected score balances bestsellers against rare items. **Lesson:** a batch
+co-occurrence table is a strong v1 for "travellers also booked". Source: [Two Decades of Recommender Systems at Amazon.com](https://ieeexplore.ieee.org/abstract/document/7927889)
+
+**Pinterest — Related Pins and its feedback loops (2014–2017).** Began as a two-engineer, three-week Hadoop
+job; the first learning-to-rank model lifted saves and clicks 30%+. Models trained only on the deployed
+ranker's logs could not beat it until a small slice of traffic got randomly ordered candidates; local-language
+pins starved until candidates were segmented by locale (local impressions 9% → 54%). **Lesson:** budget
+exploration and locale-aware candidates early; Yoruba or French place content will starve the same way.
+Source: [Related Pins at Pinterest](https://arxiv.org/abs/1702.07969)
+
+**Grab — query expansion mined from user rewrites (2022).** Food search in six Southeast Asian countries broke
+on typos, mixed languages and spacing. Experts annotated top keywords (top thousand = 70%+ of traffic); a job
+mined no-click queries followed within 30 s by a clicked rewrite, recurring across users; up to three
+expansions are fused. Both lifted CTR and conversion in A/B tests; mining won. **Lesson:** your logs are the
+cheapest synonym list for English–Yoruba–pidgin queries. Source: [Query expansion based on user behaviour](https://engineering.grab.com/query-expansion-based-on-user-behaviour)
+
+**Takealot (South Africa) — semantic expansion without replacing the engine (2022).** Lexical search failed on
+slang: "plakkie" (flip-flops) returned 22 products, all from a brand called Plakkie. Word2Vec trained on a year
+of sessions (queries clicking the same product = related) fed expanded queries to the existing engine, judged
+on 1,500 graded pairs with DCG by query frequency. **Lesson:** bolt expansion onto a working BM25 and grade by
+head, torso and tail. Source: [Improving Product Search using Machine Learning](https://medium.com/takealot-engineering/improving-product-search-using-machine-learning-1d127a296bc3)
+
+---
+
 ## 10. Where to look in `references/`
 
 | Need | File (see INDEX.md) |

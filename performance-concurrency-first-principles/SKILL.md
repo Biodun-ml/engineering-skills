@@ -411,6 +411,68 @@ widely known thesis of his talk and the general practice, not something the note
 
 ---
 
+## Real-world case files: how big companies did it
+
+Reviewer additions from public engineering sources (verified late 2026), not from the videos. Copy the lesson, not the scale.
+
+**Netflix — Hystrix: one pool per dependency (2012).** One slow downstream service could tie up every
+request thread in the API and take the whole app down. Hystrix gave each dependency its own thread
+pool or semaphore, rejected (not queued) calls when it was full, timed calls out, tripped a circuit
+breaker and served a fallback; Netflix ran tens of billions of thread-isolated calls a day through it.
+**Lesson:** bound in-flight work per dependency (section 2, step 3) so a slow RateHawk cannot starve
+Viator searches, and decide each supplier's fallback up front. Source: [InfoQ: Netflix Hystrix](https://www.infoq.com/news/2012/12/netflix-hystrix-fault-tolerance)
+
+**Stripe — four layers of rate limiting and load shedding (2017).** Bursty clients and incidents
+threatened the API. Stripe used a token-bucket per-user rate limiter in Redis, a cap on concurrent
+in-flight requests per user (example: 20), a fleet shedder reserving capacity for critical calls like
+creating charges (example: 20%), and a worker-utilisation shedder that drops test traffic first, then
+GETs, then POSTs. They dark-launched each limiter and made them fail open. **Lesson:** shed cheap,
+non-critical work first so bookings and payments survive overload (section 8, overload control).
+Source: [Stripe: Scaling your API with rate limiters](https://stripe.com/blog/rate-limiters)
+
+**AWS — Kinesis outage from a thread per peer (2020, failure).** On 25 Nov 2020 a routine capacity
+addition pushed every Kinesis front-end server in us-east-1 past its OS thread limit, because each
+server ran one OS thread per other server in the fleet. Shard-map caches failed to build, and recovery
+took most of the day because servers could only be restarted at a few hundred per hour. Fixes: bigger
+servers (fewer peers), alarms on thread count, cellularisation. **Lesson:** any resource that grows
+with fleet or fan-out size (threads, connections, sockets) belongs in the USE pass (section 1, step 3)
+and needs an alarm before it hits its limit. Source: [AWS: Kinesis event summary](https://aws.amazon.com/message/11201/)
+
+**Cloudflare — one regex took the edge to 100% CPU (2019, failure).** On 2 July 2019 a WAF rule
+containing `.*(?:.*=.*)` backtracked catastrophically and exhausted CPU on every core serving
+HTTP worldwide, causing 502s for about 27 minutes. It shipped globally in seconds, the test suite did
+not check CPU use, and a CPU guard had been removed weeks earlier. Fixes: restore the guard, profile
+every rule's CPU in tests, move to a linear-time regex engine, stage rollouts. **Lesson:** CPU cost is
+a test you can fail; budget it in CI and roll out in stages, especially for regex-heavy cleaning in
+the GeoNames and matching pipelines. Source: [Cloudflare: details of the 2 July 2019 outage](https://blog.cloudflare.com/details-of-the-cloudflare-outage-on-july-2-2019/)
+
+**Discord — request coalescing in front of a hot database (2023).** Busy channels created hot
+partitions in Cassandra that slowed reads and spilled latency to other queries. Discord put Rust data
+services in front of the database: when many users ask for the same row at once, one query runs and
+every waiter gets the result, and consistent hashing on channel ID routes them to the same instance.
+With a move to ScyllaDB (177 nodes to 72), p99 for history reads fell from 40–125 ms to 15 ms.
+**Lesson:** fan-in is concurrency too; coalesce identical in-flight supplier or LLM calls (one
+availability query per destination and date, shared) before buying more capacity. Source: [Discord: How Discord stores trillions of messages](https://discord.com/blog/how-discord-stores-trillions-of-messages)
+
+**Instagram — turning off Python's GC for copy-on-write (2017).** Pre-forked uWSGI Django workers
+started at ~250 MB with shared memory dropping to ~140 MB within seconds. Page-fault profiling, not
+the obvious refcount suspect, showed the cyclic GC writing to object headers and copying pages. With
+`gc.set_threshold(0)` and an `os._exit(0)` atexit hook, shared memory rose to ~225 MB, hosts saved ~8 GB
+each and throughput rose over 10%. **Lesson:** profile memory as well as CPU and test the hypothesis
+(section 1, steps 6–7); in Python, memory layout and process model can matter more than code speed.
+Source: [Instagram Engineering: Dismissing Python garbage collection](https://instagram-engineering.com/dismissing-python-garbage-collection-at-instagram-4dca40b29172)
+
+**Paystack (Nigeria) — auto-disabling a failing payment gateway (undated post).** Routing kept
+ranking a failing gateway first, so new transactions kept hitting it and failed before being retried
+elsewhere. Their SWAN system checks each gateway every minute and disables, enables or escalates;
+it needs a minimum sample (example: 30 transactions in 10 minutes), keeps a gateway off for a
+minimum period (example: ~20 minutes) to stop flapping, and never moves in-flight transactions, to
+avoid double charges. **Lesson:** a per-supplier breaker needs a minimum sample and a hold-down time,
+and must never re-route an in-flight booking or payment; the same pattern fits Trameter's supplier
+routing and to any payment provider Tereka or Riselist adds. Source: [Paystack: monitoring and observability](https://paystack.com/blog/engineering-design/how-paystack-uses-monitoring-and-observability-to-keep-payments-reliable)
+
+---
+
 ## 9. Where to look in `references/`
 
 | File | What it covers |

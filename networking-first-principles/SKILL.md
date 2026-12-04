@@ -409,6 +409,58 @@ vendor specifics before quoting them.
 
 ---
 
+## Real-world case files: how big companies did it
+
+Reviewer additions from public engineering sources (verified late 2026), not from the videos. Copy the lesson, not the scale.
+
+**Meta — DNS taken offline by its own backbone (2021).** On 4 October 2021 a maintenance command meant to measure backbone
+capacity disconnected every Meta data centre, and an audit-tool bug failed to stop it. Meta's DNS servers withdraw their BGP
+routes when they cannot reach the data centres, so they vanished while still running (about 15:40 to 21:28 UTC). Internal tools
+also relied on that DNS, so engineers went on site, and resolvers worldwide saw ~30x normal queries from retrying clients.
+**Lesson:** DNS sits under everything (section 3); keep admin access, status page and runbooks off your own DNS and network.
+Source: [Meta: details of the October 4 outage](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/); [Cloudflare's view](https://blog.cloudflare.com/october-2021-facebook-outage/)
+
+**Slack — a DNSSEC rollout that could not be rolled back (2021).** On 30 September 2021, Slack's third attempt to sign slack.com
+hit a Route 53 bug in NSEC answers for wildcard records; some resolvers (including 8.8.8.8) cached "no such record". Pulling
+DNSSEC did not help because the parent .com zone tells resolvers to cache the DS record for 24 hours, and Terraform hid a key
+warning. Under 1% of users lost Slack for 24 hours while Slack asked ISPs and public resolvers to flush caches.
+**Lesson:** before any DNS change, list every TTL in the chain, including parent-zone ones you cannot lower, and test on a
+domain shaped like production (wildcards, apex ALIAS); it backs section 8's "provider-managed DNSSEC only".
+Source: [What happened during Slack's DNSSEC rollout](https://slack.engineering/what-happened-during-slacks-dnssec-rollout/)
+
+**Fastly — one customer config took down the CDN (2021).** A bug shipped on 12 May 2021 sat dormant until a valid customer
+configuration change on 8 June triggered it, and 85% of Fastly's network returned errors. Fastly detected it within one minute
+and had 95% of the network normal within 49 minutes. **Lesson:** the CDN is itself a dependency, and `stale-if-error` cannot
+help when the edge is the thing failing; for the Drive Button loader and Trameter's main site, keep a written plan B (a
+short-TTL CNAME you can point at a second CDN or the origin). Source: [Fastly: summary of June 8 outage](https://www.fastly.com/blog/summary-of-june-8-outage)
+
+**Uber — QUIC for riders on lossy mobile networks (2019).** Measuring production traffic in India, Uber saw p95 RTT ~725 ms,
+p99 ~2,300 ms, ~3.5% average loss (~7% at stations and airports) and tail latency almost six times the median, and could not
+tune TCP on users' phones. It moved its apps to QUIC through Cronet (under OkHttp on Android, with OkHttp as fallback) and cut
+tail latency 10–30% at scale. **Lesson:** on Nigerian mobile (Tereka, Trameter), measure p95/p99 per carrier, not the median,
+and take HTTP/3 from the edge with TCP fallback (section 3). Source: [Uber: employing QUIC to optimise app performance](https://www.uber.com/blog/employing-quic-protocol/)
+
+**Stripe — idempotency keys make retries safe (2017).** Clients send a unique `Idempotency-Key` header with each mutating POST
+and reuse the same key on retry, so the server recognises the repeat instead of charging twice. Retries back off roughly as 2^n
+with random jitter to avoid thundering herds, and Stripe's Ruby library does this automatically. **Lesson:** this is the
+supplier checklist in section 4 made concrete; store key and result for every Trameter booking and Tereka write, so a retry
+after a timeout returns the first result. Source: [Stripe: designing robust APIs with idempotency](https://stripe.com/blog/idempotency)
+
+**Netflix — Open Connect puts the bytes inside the ISP (2011 onward).** Built in 2011 and announced in 2012, Open Connect
+places Netflix cache appliances inside ISP networks at no charge and fills them during off-peak hours. By 2016 they ran in close
+to 1,000 locations, and close to 90% of traffic went over direct connections to residential ISPs. **Lesson:** the cheapest
+round trip is the one that never leaves the user's network (section 2); for Trameter, precompute destination and catalogue data
+off-peak and serve it from an edge near the user. Source: [Netflix: how we work with ISPs](https://about.netflix.com/en/news/how-netflix-works-with-isps-around-the-globe-to-deliver-a-great-viewing-experience)
+
+**IXPN and Cloudflare Lagos — keeping Nigerian traffic in Nigeria (2018–2020).** Before local exchanges, about 99% of sites
+used by Nigerians were hosted abroad. The Internet Exchange Point of Nigeria (founded 2006) helped raise local traffic from 30%
+to 70% over eight years, with peering networks rising from 30 to 71 (2012–2020). In October 2018 Cloudflare opened Lagos,
+connected to IXPN, "instead of serving Nigeria from Europe". **Lesson:** confirm your CDN has a Lagos PoP and that Nigerian
+users actually land on it (check its PoP response header); with the 2024 cable cuts (section 8), in-country edge is resilience,
+not just speed. Source: [Internet Society on Nigeria's IXPs](https://www.internetsociety.org/blog/2020/09/nigerias-ixps-enabling-better-connectivity-faster-internet-delivery-and-improving-internet-service/); [Cloudflare: Lagos](https://blog.cloudflare.com/lagos)
+
+---
+
 ## 9. Where to look in `references/`
 
 | File | What it covers |

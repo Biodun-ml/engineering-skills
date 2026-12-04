@@ -385,6 +385,57 @@ explaining, in short sessions:
 
 ---
 
+## Real-world case files: how big companies did it
+
+Reviewer additions from public engineering sources (verified late 2026), not from the videos. Copy the lesson, not the scale.
+
+**Google — PageRank as an eigenvector (1998).** Ranking pages by links alone is gamed by link counts.
+Brin and Page modelled a "random surfer" who follows links and sometimes jumps to a random page (damping factor
+d = 0.85); PageRank is the principal eigenvector of the normalised link matrix, and 26 million pages
+took a few hours on one workstation. **Lesson:** the dominant eigenvector, found by repeated normalised Aⁿv (section 4), is
+a cheap, robust ranking for any graph, such as Trameter's linked places or GTFS stops. Source: [The Anatomy of a Large-Scale Hypertextual Web Search Engine](https://www2.math.upenn.edu/~kazdan/210/LectureNotes/Google/Brin-Page.html)
+
+**Netflix — matrix factorisation from the Netflix Prize (published 2009).** Predict ratings from a mostly empty user × movie matrix.
+Users and movies become vectors in a shared f-dimensional space, rating ≈ qᵢᵀpᵤ, fitted only on observed ratings with
+regularisation by SGD or ALS, because plain SVD is undefined with missing entries. Netflix shipped SVD (RMSE 0.8914) blended
+with an RBM (0.88), but skipped the later 107-algorithm winning blend: the extra accuracy "did not seem to justify the
+engineering effort". **Lesson:** keep the top rank-r pieces and stop when the gain no longer pays for the complexity.
+Sources: [Matrix Factorization Techniques for Recommender Systems](https://www.cs.columbia.edu/%7Eblei/fogm/2023F/readings/KorenBellVolinsky2009.pdf), [Techdirt quoting Netflix's tech blog](https://www.techdirt.com/2012/04/13/why-netflix-never-implemented-algorithm-that-won-netflix-1-million-challenge/)
+
+**Spotify — Annoy, nearest neighbours by random hyperplanes.** Find similar tracks or users among millions of vectors fast.
+Annoy builds a forest of trees, each node split by a random hyperplane placed midway between two sampled points; indexes are
+static memory-mapped files that many processes share. More trees (n_trees) or more nodes searched (search_k) buy accuracy
+for memory and latency. **Lesson:** random projections sketch a space well enough (Strang's random-vector idea), and a
+memory-mapped index suits embedding search for place matching on a 16 GB laptop. Source: [Annoy on PyPI](https://pypi.org/project/annoy/)
+
+**Stripe and Paystack — money as integers in minor units.** Binary floats cannot store 0.10 exactly, so adding decimal
+prices drifts. Stripe's API takes `amount` as an integer in the currency's minor unit (1099 = 10.99 USD, 10 = 10 JPY);
+Paystack does the same in kobo, so NGN 100 is sent as 10000. Edge cases still need rules: Stripe represents UGX and ISK
+with two decimals that are always 00, and rounds fractional UGX invoices to a multiple of 100. **Lesson:** never put money
+in a float; store integer kobo/cents with an explicit currency for Tereka budgets and Trameter bookings, and round once,
+at a named step. Sources: [Stripe supported currencies](https://docs.stripe.com/currencies), [Paystack API docs](https://paystack.com/docs/api/)
+
+**Vancouver Stock Exchange — truncation drift (failure, 1982–1983).** A new index started at 1000.000 in January 1982 and
+was recomputed about 3,000 times a day, each time truncated (not rounded) to three decimals. The bias lost about 25 points
+a month; by November 1983 it read 524.811 when the correct value was 1098.892. **Lesson:** a tiny one-sided error
+repeated thousands of times dominates the answer, so round to nearest, recompute from source rather than updating a running
+total, and test long sequences for drift (e.g. Tereka's running balances). Source: [Vancouver Stock Exchange (Wikipedia, citing WSJ and Toronto Star, Nov 1983)](https://en.wikipedia.org/wiki/Vancouver_Stock_Exchange)
+
+**Ariane 5 flight 501 — float to int overflow (failure, 1996).** About 37 seconds after lift-off on 4 June 1996, both
+inertial reference systems shut down on an Operand Error: converting horizontal bias (BH) from a 64-bit float to a 16-bit
+signed integer overflowed, because Ariane 5's trajectory gave larger values than Ariane 4's. The function served no purpose
+after lift-off, and BH was one of three of seven at-risk conversions left unprotected. **Lesson:** every narrowing
+conversion (float64 → int16, float64 → float32 coordinates) needs a range check against the new data, not the old system's.
+Source: [Ariane 501 Inquiry Board report](https://www-users.cse.umn.edu/%7Earnold/disasters/ariane5rep.html)
+
+**Cloudflare — negative time at the leap second (failure, 2017).** At midnight UTC on 1 January 2017 a leap second made
+the difference between two wall-clock readings negative. RRDNS fed that into Go's `rand.Int63n()`, which panics on negative
+input; at peak about 0.2% of DNS queries failed. **Lesson:** write down the domain of every input (durations ≥ 0,
+denominators ≠ 0) and guard it, and measure elapsed time with a monotonic clock, as with supplier-API latency
+tracking in Trameter. Source: [How and why the leap second affected Cloudflare DNS](https://blog.cloudflare.com/how-and-why-the-leap-second-affected-cloudflare-dns/)
+
+---
+
 ## 10. Where to look in `references/`
 
 | File | What it covers |

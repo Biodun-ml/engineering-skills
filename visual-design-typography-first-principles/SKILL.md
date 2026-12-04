@@ -376,6 +376,62 @@ Teacher = stated in a talk. Reviewer = added in the notes as standard practice; 
 
 ---
 
+## Real-world case files: how big companies did it
+
+Reviewer additions from public engineering sources (verified late 2026), not from the videos. Copy the lesson, not the scale.
+
+**Google — a logo rebuilt for tiny screens and slow networks (2015).** A brand drawn for one desktop page
+now had to work on watches, phones and voice. Google redrew the wordmark as simple geometric forms, added
+a compact "G" given extra weight and optical correction for small sizes, a custom face (Product Sans) and
+animated dots for listening/thinking states. A full-colour SVG variant is 305 bytes versus ~14,000 for the
+old logo, so low-bandwidth users no longer got a text stand-in. **Lesson:** design the small version and
+the slow connection first (sections 2.2, 2.6); for Tereka and the Drive Button, the mark must survive
+16 px and cheap data. Source: [Evolving the Google identity](https://design.google/library/evolving-google-identity/)
+
+**Slack — eleven colours and a precise angle nobody could reproduce (2019).** The old hash mark used 11
+colours, had to sit at an exact rotation, looked bad on anything but white, and teams had drawn their own
+versions, so app buttons matched neither the logo nor each other. Slack simplified the palette and rebuilt
+the mark so it scales and works "in many more places". **Lesson:** a mark that is easy to get wrong will be
+got wrong; ship a simple kernel plus a reversed and one-colour version (section 4, logo checklist).
+Source: [Say hello, new logo](https://slack.com/blog/news/say-hello-new-logo)
+
+**Uber — two rebrands in two years (2016 failure, 2018 fix).** The 2016 abstract "bits and atoms" app
+icon confused riders and drivers: cars showed the word "Uber" while the app showed a symbol that did not
+match, a real problem where many users could not read. In September 2018 Wolff Olins and MCKL replaced it
+with a sentence-case wordmark (easier to read, misspellings easier to catch), dropped the icon for the
+wordmark on black, and drew Uber Move, a face based on legible road-sign types such as Highway Gothic and
+DIN. **Lesson:** identity is for identification in the real context (car windscreen, app grid), not for
+an abstract story (section 1 item 10, section 2.6). Source: [Uber has a new brand (again)](https://www.fastcompany.com/90235065/uber-has-a-new-brand-again)
+
+**Gap — a logo pulled after about a week (2010).** Gap swapped its white-on-navy blue-box logo for a wordmark with a
+small blue square over the "p". After a public outcry Gap first defended it, then offered to
+crowdsource a design, then reverted to the blue box across all channels, with its president
+admitting "we did not go about this in the right way". **Lesson:** list the equity before changing
+anything (section 2.6) and never throw away a recognised shape for a generic one; crowdsourcing a mark
+after the fact does not rescue it. Source: [Gap reverts to classic logo after outcry](https://money.cnn.com/2010/10/12/news/companies/gap_logo/index.htm)
+
+**MTN — evolving an African brand while keeping its colour (2022).** In only its second overhaul since
+1994, MTN Group moved from white, yellow and red lettering to a flat black MTN in an oval, for a
+"modern, simple, bold, and digitally dynamic" identity aimed at young users and its shift from telecoms
+to tech. It built on the yellow it has owned since its 2004 changes. **Lesson:** refresh by keeping the strongest
+equity (colour) and fixing the rest; for Tereka, pick one ownable colour early and hold it for years.
+Source: [MTN Group brand evolution](https://www.mtn.com/mtn-group-underlines-its-role-as-a-driver-of-africas-progress-through-brand-evolution/)
+
+**Airbnb — a custom typeface after several that "never felt distinctly us" (2018).** Airbnb worked with
+Dalton Maag on Cereal: six weights (Light to Black) for brand, product UI and print. Its design lead
+noted that if small UI type "is too light the type can almost completely disappear", so the Book weight
+was tuned between light and heavy. **Lesson:** a brand face must first pass the small-UI legibility test
+(sections 2.2, 4); distinctiveness is the second job. Source: [Airbnb Cereal](https://airbnb.design/cereal/introduction);
+[Dezeen](https://www.dezeen.com/2018/05/16/airbnb-new-scaleable-typeface-dalton-maag-design/)
+
+**Netflix and IBM — custom faces that pay for themselves (2017–2018).** Netflix replaced Gotham with
+Netflix Sans (Dalton Maag), saying it saves "millions of dollars a year" as foundries moved to
+impression-based licensing. IBM replaced Helvetica Neue, reported at over $1 million a year in licences,
+with Plex (Sans, Serif, Mono, Condensed; open apertures for small sizes), released under the SIL Open Font
+License in 2017–18. **Lesson:** check how a font licence scales with page views and apps before you
+grow; a well-made open-source family (section 9) avoids the bill entirely. Sources: [Engadget on Netflix Sans](https://www.engadget.com/2018/03/21/netflix-custom-typeface-netflix-sans/);
+[AIGA Eye on Design on IBM Plex](https://eyeondesign.aiga.org/ibms-custom-corporate-typeface-is-now-available-for-anyone-to-use/)
+
 ## 8. Where to look in `references/`
 
 | Need | File (see INDEX.md) |

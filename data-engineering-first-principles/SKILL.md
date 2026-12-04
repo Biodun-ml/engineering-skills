@@ -340,6 +340,59 @@ map them to single-machine work:
 
 ---
 
+## Real-world case files: how big companies did it
+
+Reviewer additions from public engineering sources (verified late 2026), not from the videos. Copy the lesson, not the scale.
+
+**LinkedIn — one central log instead of N² pipelines (2013).** Custom piping between each pair of
+~9 major data systems grew towards O(N²) pipelines nobody could run. Every source now writes to one
+central log (Kafka, then 60+ billion writes/day) and every consumer reads from it, so a new system
+needs one connection. **Lesson:** reliable data flow comes before clever modelling; land Viator,
+RateHawk and Drive Button events once in raw and read from there. Source: [The Log (Jay Kreps, LinkedIn)](https://engineering.linkedin.com/distributed-systems/log-what-every-software-engineer-should-know-about-real-time-datas-unifying)
+
+**Grab — CDC replaces full-scan ingestion (2019).** Past a petabyte, MySQL tables loaded by an
+`updated` column or full scan overloaded sources and hit JDBC timeouts. Trailblazer streams binlogs
+(Debezium, Kafka) to the lake, checks hourly ID counts against the source, and compacts hourly to
+dedup (the stream is not exactly-once). **Lesson:** CDC + raw landing + a reconciliation count beats
+nightly full scans of a growing table. Source: [Data first, SLA always (Grab)](https://engineering.grab.com/data-first-sla-always)
+
+**Jumia — config-driven pipelines (2024).** A costly Hadoop/HDFS platform with queued jobs moved to
+S3 + Iceberg: Airflow DAGs generated from YAML, MERGE INTO upserts, and a validator that rejects bad
+YAML before it blocks other DAGs. Jumia and AWS report data lake costs down 50%. **Lesson:** a new
+Trameter or Tereka source should be a new config row, not a new script (section 3, API extraction).
+Source: [Jumia's next-generation data platform (AWS)](https://aws.amazon.com/blogs/big-data/jumia-builds-a-next-generation-data-platform-with-metadata-driven-specification-frameworks)
+
+**Stripe — four-phase online migration (2017).** Hundreds of millions of subscriptions moved to a
+new table with no downtime: dual write + backfill, move reads, move writes, delete old. Hadoop jobs
+on snapshots found rows to migrate without loading production; GitHub's Scientist compared old and
+new paths live. **Lesson:** reshaping a live table is a verified backfill in reversible steps; use it
+when Trameter's booking tables change shape. Source: [Online migrations at scale (Stripe)](https://stripe.com/blog/online-migrations)
+
+**Airbnb — Minerva, metrics defined once (2021).** Duplicate tables, untraceable lineage and
+different metric logic meant Data Science and Finance answered the same question differently.
+Minerva defines metrics in one GitHub repo and serves them everywhere (12,000+ metrics, 4,000+
+dimensions). **Lesson:** one versioned definition per metric ends "which number is right" fights;
+define Riselist campaign metrics once. Source: [Metric consistency at scale (Airbnb)](https://medium.com/airbnb-engineering/how-airbnb-achieved-metric-consistency-at-scale-f23cc53dea70)
+
+**Uber — table-level anomaly scores (2020).** Tens of thousands of tables ruled out hand-written
+checks. DQM tracks per-column stats over time, condenses them with PCA, forecasts with Holt-Winters
+and sums severity into one daily table score, so alerts fire far less often than per-metric ones.
+**Lesson:** trend null rates and volumes, alert per table, and keep a few hard checks for what must
+never break. Source: [Monitoring data quality at scale (Uber)](https://www.uber.com/blog/monitoring-data-quality-at-scale/)
+
+**Facebook — a wrong denominator for two years (failure, 2016).** "Average duration of video viewed"
+counted only views of 3+ seconds, inflating it by an estimated 60–80% for about two years.
+**Lesson:** keep the metric's written definition next to its SQL and test that the denominator
+matches; a Drive Button click-to-booking rate needs that test. Source: [Facebook inflated video view times (TechCrunch)](https://techcrunch.com/2016/09/22/facebook-miscalculation-significantly-inflated-average-video-view-times-for-years/)
+
+**GitLab — backups that never worked (postmortem, 2017).** ~300 GB was deleted on the primary
+database. The daily `pg_dump` had failed silently (9.2 client, 9.6 server), the S3 bucket was empty,
+and failure emails were rejected. A 6-hour-old manual snapshot saved most data; restore took ~18 h.
+**Lesson:** an unrestored backup or raw layer is untested; alert where someone looks and rehearse
+recovery. Source: [Postmortem of database outage of January 31 (GitLab)](https://about.gitlab.com/blog/postmortem-of-database-outage-of-january-31/)
+
+---
+
 ## 6. Where to look in `references/`
 
 | Need | File (see INDEX.md for line numbers) |
