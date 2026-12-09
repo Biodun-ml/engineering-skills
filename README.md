@@ -1,6 +1,6 @@
 # engineering-skills
 
-Twenty-eight Claude skills distilled from first-principles engineering lectures, plus detailed per-video notes.
+Thirty-seven Claude skills distilled from first-principles engineering lectures, plus detailed per-video notes.
 
 | Skill | Built from |
 |---|---|
@@ -32,6 +32,15 @@ Twenty-eight Claude skills distilled from first-principles engineering lectures,
 | [`mobile-offline-first-principles`](mobile-offline-first-principles/SKILL.md) | 14 talks: Martin Kleppmann, Tuomas Artman (Linear), Android Developers, Philipp Lackner, Meta React Native, Facebook Lite |
 | [`growth-analytics-first-principles`](growth-analytics-first-principles/SKILL.md) | 13 talks: Brian Balfour, Andrew Chen, Casey Winters, David Lieb (YC), John Cutler, Ruben Ugarte, Juan Manuel Perafan (dbt) |
 | [`technical-writing-first-principles`](technical-writing-first-principles/SKILL.md) | 16 talks: Larry McEnerney, Steven Pinker, Daniele Procida (Diataxis), Will Larson, Amazon narratives, Paul Osman |
+| [`travel-marketing-first-principles`](travel-marketing-first-principles/SKILL.md) | 15 talks: Brian Chesky, Lenny Rachitsky, GetYourGuide, Booking.com (Lukas Vermeer), Skift, Phocuswright, Google Travel, Skyscanner, Wakanow, Travelstart |
+| [`partnerships-affiliate-first-principles`](partnerships-affiliate-first-principles/SKILL.md) | 13 talks: Travelpayouts, Stay22, She Knows SEO, Shopify, impact.com, Money Group, PartnerFuel, Lunio, ZINFI |
+| [`gtm-strategy-first-principles`](gtm-strategy-first-principles/SKILL.md) | 14 talks: Geoffrey Moore, Elena Verna, Jeanne DeWitt Grosser, Jeff Jordan, Ramesh Johari, Brian Rothenberg, Michael Skok, YC, Kyle Poyar |
+| [`marketing-strategy-first-principles`](marketing-strategy-first-principles/SKILL.md) | 11 talks: Mark Ritson, Byron Sharp, Les Binet & Peter Field, Rory Sutherland, April Dunford |
+| [`gtm-engineering-first-principles`](gtm-engineering-first-principles/SKILL.md) | 14 talks: Clay (Yash Tekriwal, Everett Berry, Osman Sheikhnureldin), Nathan Lippi, Sell Better, UserEvidence, RevOps, Nate Herk |
+| [`seo-content-marketing-first-principles`](seo-content-marketing-first-principles/SKILL.md) | 11 talks: Ahrefs (Sam Oh), Kevin Indig, Ross Simmonds, Rob Liu, Matt Diggity, travel SEO practitioners |
+| [`paid-acquisition-first-principles`](paid-acquisition-first-principles/SKILL.md) | 12 talks: Ben Heath, Dara Denney, Savannah Sanchez, Neil Patel, Recast, Common Thread Collective |
+| [`email-lifecycle-first-principles`](email-lifecycle-first-principles/SKILL.md) | 12 talks: Chase Dimond, Val Geisler, Max Sturtevant, Exit Five, deliverability experts, WhatsApp Business |
+| [`copywriting-first-principles`](copywriting-first-principles/SKILL.md) | 11 talks: Joanna Wiebe, Harry Dry, Eugene Schwartz, Roy Furr, Rory Sutherland, Ogilvy |
 
 Each folder has `SKILL.md` (procedure, principles, checklists) and `references/` (one section per
 video with mechanisms, numbers, trade-offs and corrections, credited to its teacher).
